@@ -1,0 +1,1604 @@
+{
+ "source": "INCLUDE (AI4Bharat), OpenHands pose release, CC BY 4.0",
+ "signs": [
+  {
+   "id": "actor",
+   "label": "Actor",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "adult",
+   "label": "Adult",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "afternoon",
+   "label": "Afternoon",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "alive",
+   "label": "Alive",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "alright",
+   "label": "Alright",
+   "category": "Greetings",
+   "evaluable": true
+  },
+  {
+   "id": "animal",
+   "label": "Animal",
+   "category": "Animals",
+   "evaluable": true
+  },
+  {
+   "id": "artist",
+   "label": "Artist",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "attack",
+   "label": "Attack",
+   "category": "Society",
+   "evaluable": false
+  },
+  {
+   "id": "author",
+   "label": "Author",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "baby",
+   "label": "Baby",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "bad",
+   "label": "Bad",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "bag",
+   "label": "Bag",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "ball",
+   "label": "Ball",
+   "category": "Society",
+   "evaluable": false
+  },
+  {
+   "id": "bank",
+   "label": "Bank",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "bathroom",
+   "label": "Bathroom",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "beautiful",
+   "label": "Beautiful",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "bed",
+   "label": "Bed",
+   "category": "Home",
+   "evaluable": false
+  },
+  {
+   "id": "bedroom",
+   "label": "Bedroom",
+   "category": "Home",
+   "evaluable": false
+  },
+  {
+   "id": "bicycle",
+   "label": "Bicycle",
+   "category": "Means of Transportation",
+   "evaluable": true
+  },
+  {
+   "id": "big-large",
+   "label": "Big large",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "bill",
+   "label": "Bill",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "bird",
+   "label": "Bird",
+   "category": "Animals",
+   "evaluable": true
+  },
+  {
+   "id": "black",
+   "label": "Black",
+   "category": "Colours",
+   "evaluable": true
+  },
+  {
+   "id": "blind",
+   "label": "Blind",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "blue",
+   "label": "Blue",
+   "category": "Colours",
+   "evaluable": true
+  },
+  {
+   "id": "boat",
+   "label": "Boat",
+   "category": "Means of Transportation",
+   "evaluable": false
+  },
+  {
+   "id": "book",
+   "label": "Book",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "box",
+   "label": "Box",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "boy",
+   "label": "Boy",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "brother",
+   "label": "Brother",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "brown",
+   "label": "Brown",
+   "category": "Colours",
+   "evaluable": true
+  },
+  {
+   "id": "bus",
+   "label": "Bus",
+   "category": "Means of Transportation",
+   "evaluable": true
+  },
+  {
+   "id": "camera",
+   "label": "Camera",
+   "category": "Electronics",
+   "evaluable": true
+  },
+  {
+   "id": "car",
+   "label": "Car",
+   "category": "Means of Transportation",
+   "evaluable": false
+  },
+  {
+   "id": "card",
+   "label": "Card",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "cat",
+   "label": "Cat",
+   "category": "Animals",
+   "evaluable": true
+  },
+  {
+   "id": "cell-phone",
+   "label": "Cell phone",
+   "category": "Electronics",
+   "evaluable": true
+  },
+  {
+   "id": "chair",
+   "label": "Chair",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "cheap",
+   "label": "Cheap",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "child",
+   "label": "Child",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "city",
+   "label": "City",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "clean",
+   "label": "Clean",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "clock",
+   "label": "Clock",
+   "category": "Electronics",
+   "evaluable": true
+  },
+  {
+   "id": "clothing",
+   "label": "Clothing",
+   "category": "Clothes",
+   "evaluable": true
+  },
+  {
+   "id": "cold",
+   "label": "Cold",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "colour",
+   "label": "Colour",
+   "category": "Colours",
+   "evaluable": true
+  },
+  {
+   "id": "computer",
+   "label": "Computer",
+   "category": "Electronics",
+   "evaluable": true
+  },
+  {
+   "id": "cool",
+   "label": "Cool",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "court",
+   "label": "Court",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "cow",
+   "label": "Cow",
+   "category": "Animals",
+   "evaluable": true
+  },
+  {
+   "id": "crowd",
+   "label": "Crowd",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "curved",
+   "label": "Curved",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "daughter",
+   "label": "Daughter",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "dead",
+   "label": "Dead",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "deaf",
+   "label": "Deaf",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "death",
+   "label": "Death",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "deep",
+   "label": "Deep",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "dirty",
+   "label": "Dirty",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "doctor",
+   "label": "Doctor",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "dog",
+   "label": "Dog",
+   "category": "Animals",
+   "evaluable": true
+  },
+  {
+   "id": "door",
+   "label": "Door",
+   "category": "Home",
+   "evaluable": false
+  },
+  {
+   "id": "dream",
+   "label": "Dream",
+   "category": "Home",
+   "evaluable": false
+  },
+  {
+   "id": "dress",
+   "label": "Dress",
+   "category": "Clothes",
+   "evaluable": true
+  },
+  {
+   "id": "dry",
+   "label": "Dry",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "election",
+   "label": "Election",
+   "category": "Society",
+   "evaluable": false
+  },
+  {
+   "id": "energy",
+   "label": "Energy",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "evening",
+   "label": "Evening",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "ex-monsoon",
+   "label": "Ex. Monsoon",
+   "category": "Seasons",
+   "evaluable": true
+  },
+  {
+   "id": "exercise",
+   "label": "Exercise",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "expensive",
+   "label": "Expensive",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "fall",
+   "label": "Fall",
+   "category": "Seasons",
+   "evaluable": true
+  },
+  {
+   "id": "family",
+   "label": "Family",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "famous",
+   "label": "Famous",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "fan",
+   "label": "Fan",
+   "category": "Electronics",
+   "evaluable": true
+  },
+  {
+   "id": "fast",
+   "label": "Fast",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "father",
+   "label": "Father",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "female",
+   "label": "Female",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "fish",
+   "label": "Fish",
+   "category": "Animals",
+   "evaluable": true
+  },
+  {
+   "id": "flat",
+   "label": "Flat",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "friday",
+   "label": "Friday",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "friend",
+   "label": "Friend",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "gift",
+   "label": "Gift",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "girl",
+   "label": "Girl",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "god",
+   "label": "God",
+   "category": "Society",
+   "evaluable": false
+  },
+  {
+   "id": "good",
+   "label": "Good",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "good-afternoon",
+   "label": "Good afternoon",
+   "category": "Greetings",
+   "evaluable": true
+  },
+  {
+   "id": "good-evening",
+   "label": "Good evening",
+   "category": "Greetings",
+   "evaluable": true
+  },
+  {
+   "id": "good-morning",
+   "label": "Good Morning",
+   "category": "Greetings",
+   "evaluable": true
+  },
+  {
+   "id": "good-night",
+   "label": "Good night",
+   "category": "Greetings",
+   "evaluable": true
+  },
+  {
+   "id": "grandfather",
+   "label": "Grandfather",
+   "category": "People",
+   "evaluable": false
+  },
+  {
+   "id": "grandmother",
+   "label": "Grandmother",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "green",
+   "label": "Green",
+   "category": "Colours",
+   "evaluable": true
+  },
+  {
+   "id": "grey",
+   "label": "Grey",
+   "category": "Colours",
+   "evaluable": true
+  },
+  {
+   "id": "ground",
+   "label": "Ground",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "gun",
+   "label": "Gun",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "happy",
+   "label": "Happy",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "hard",
+   "label": "Hard",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "hat",
+   "label": "Hat",
+   "category": "Clothes",
+   "evaluable": true
+  },
+  {
+   "id": "he",
+   "label": "He",
+   "category": "Pronouns",
+   "evaluable": true
+  },
+  {
+   "id": "healthy",
+   "label": "Healthy",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "heavy",
+   "label": "Heavy",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "hello",
+   "label": "Hello",
+   "category": "Greetings",
+   "evaluable": true
+  },
+  {
+   "id": "high",
+   "label": "High",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "horse",
+   "label": "Horse",
+   "category": "Animals",
+   "evaluable": true
+  },
+  {
+   "id": "hospital",
+   "label": "Hospital",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "hot",
+   "label": "Hot",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "hour",
+   "label": "Hour",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "house",
+   "label": "House",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "how-are-you",
+   "label": "How are you",
+   "category": "Greetings",
+   "evaluable": true
+  },
+  {
+   "id": "husband",
+   "label": "Husband",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "i",
+   "label": "I",
+   "category": "Pronouns",
+   "evaluable": true
+  },
+  {
+   "id": "india",
+   "label": "India",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "it",
+   "label": "It",
+   "category": "Pronouns",
+   "evaluable": true
+  },
+  {
+   "id": "job",
+   "label": "Job",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "key",
+   "label": "Key",
+   "category": "Home",
+   "evaluable": false
+  },
+  {
+   "id": "king",
+   "label": "King",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "kitchen",
+   "label": "Kitchen",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "lamp",
+   "label": "Lamp",
+   "category": "Electronics",
+   "evaluable": true
+  },
+  {
+   "id": "laptop",
+   "label": "Laptop",
+   "category": "Electronics",
+   "evaluable": false
+  },
+  {
+   "id": "lawyer",
+   "label": "Lawyer",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "letter",
+   "label": "Letter",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "library",
+   "label": "Library",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "light",
+   "label": "Light",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "location",
+   "label": "Location",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "lock",
+   "label": "Lock",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "long",
+   "label": "Long",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "loose",
+   "label": "Loose",
+   "category": "Adjectives",
+   "evaluable": false
+  },
+  {
+   "id": "loud",
+   "label": "Loud",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "low",
+   "label": "Low",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "male",
+   "label": "Male",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "man",
+   "label": "Man",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "manager",
+   "label": "Manager",
+   "category": "Jobs",
+   "evaluable": false
+  },
+  {
+   "id": "market",
+   "label": "Market",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "marriage",
+   "label": "Marriage",
+   "category": "Society",
+   "evaluable": false
+  },
+  {
+   "id": "mean",
+   "label": "Mean",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "medicine",
+   "label": "Medicine",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "minute",
+   "label": "Minute",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "monday",
+   "label": "Monday",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "money",
+   "label": "Money",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "month",
+   "label": "Month",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "morning",
+   "label": "Morning",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "mother",
+   "label": "Mother",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "mouse",
+   "label": "Mouse",
+   "category": "Animals",
+   "evaluable": true
+  },
+  {
+   "id": "narrow",
+   "label": "Narrow",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "neighbour",
+   "label": "Neighbour",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "new",
+   "label": "New",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "newspaper",
+   "label": "Newspaper",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "nice",
+   "label": "Nice",
+   "category": "Adjectives",
+   "evaluable": false
+  },
+  {
+   "id": "night",
+   "label": "Night",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "office",
+   "label": "Office",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "old",
+   "label": "Old",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "orange",
+   "label": "Orange",
+   "category": "Colours",
+   "evaluable": true
+  },
+  {
+   "id": "page",
+   "label": "Page",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "paint",
+   "label": "Paint",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "pant",
+   "label": "Pant",
+   "category": "Clothes",
+   "evaluable": true
+  },
+  {
+   "id": "paper",
+   "label": "Paper",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "parent",
+   "label": "Parent",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "park",
+   "label": "Park",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "patient",
+   "label": "Patient",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "peace",
+   "label": "Peace",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "pen",
+   "label": "Pen",
+   "category": "Home",
+   "evaluable": false
+  },
+  {
+   "id": "pencil",
+   "label": "Pencil",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "photograph",
+   "label": "Photograph",
+   "category": "Home",
+   "evaluable": false
+  },
+  {
+   "id": "pink",
+   "label": "Pink",
+   "category": "Colours",
+   "evaluable": true
+  },
+  {
+   "id": "plane",
+   "label": "Plane",
+   "category": "Means of Transportation",
+   "evaluable": true
+  },
+  {
+   "id": "player",
+   "label": "Player",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "pleased",
+   "label": "Pleased",
+   "category": "Greetings",
+   "evaluable": true
+  },
+  {
+   "id": "pocket",
+   "label": "Pocket",
+   "category": "Clothes",
+   "evaluable": true
+  },
+  {
+   "id": "police",
+   "label": "Police",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "poor",
+   "label": "Poor",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "president",
+   "label": "President",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "price",
+   "label": "Price",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "priest",
+   "label": "Priest",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "queen",
+   "label": "Queen",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "quiet",
+   "label": "Quiet",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "race-ethnicity",
+   "label": "Race (ethnicity)",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "radio",
+   "label": "Radio",
+   "category": "Electronics",
+   "evaluable": true
+  },
+  {
+   "id": "red",
+   "label": "Red",
+   "category": "Colours",
+   "evaluable": true
+  },
+  {
+   "id": "religion",
+   "label": "Religion",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "reporter",
+   "label": "Reporter",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "restaurant",
+   "label": "Restaurant",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "rich",
+   "label": "Rich",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "ring",
+   "label": "Ring",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "sad",
+   "label": "Sad",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "saturday",
+   "label": "Saturday",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "school",
+   "label": "School",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "science",
+   "label": "Science",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "screen",
+   "label": "Screen",
+   "category": "Electronics",
+   "evaluable": true
+  },
+  {
+   "id": "season",
+   "label": "Season",
+   "category": "Seasons",
+   "evaluable": false
+  },
+  {
+   "id": "second",
+   "label": "Second",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "secretary",
+   "label": "Secretary",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "shallow",
+   "label": "Shallow",
+   "category": "Adjectives",
+   "evaluable": false
+  },
+  {
+   "id": "she",
+   "label": "She",
+   "category": "Pronouns",
+   "evaluable": true
+  },
+  {
+   "id": "shirt",
+   "label": "Shirt",
+   "category": "Clothes",
+   "evaluable": true
+  },
+  {
+   "id": "shoes",
+   "label": "Shoes",
+   "category": "Clothes",
+   "evaluable": true
+  },
+  {
+   "id": "short",
+   "label": "Short",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "sick",
+   "label": "Sick",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "sign",
+   "label": "Sign",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "sister",
+   "label": "Sister",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "skirt",
+   "label": "Skirt",
+   "category": "Clothes",
+   "evaluable": true
+  },
+  {
+   "id": "slow",
+   "label": "Slow",
+   "category": "Adjectives",
+   "evaluable": false
+  },
+  {
+   "id": "small-little",
+   "label": "Small little",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "soap",
+   "label": "Soap",
+   "category": "Home",
+   "evaluable": false
+  },
+  {
+   "id": "soft",
+   "label": "Soft",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "soldier",
+   "label": "Soldier",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "son",
+   "label": "Son",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "sport",
+   "label": "Sport",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "spring",
+   "label": "Spring",
+   "category": "Seasons",
+   "evaluable": true
+  },
+  {
+   "id": "store-or-shop",
+   "label": "Store or Shop",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "street-or-road",
+   "label": "Street or Road",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "strong",
+   "label": "Strong",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "student",
+   "label": "Student",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "suit",
+   "label": "Suit",
+   "category": "Clothes",
+   "evaluable": true
+  },
+  {
+   "id": "summer",
+   "label": "Summer",
+   "category": "Seasons",
+   "evaluable": true
+  },
+  {
+   "id": "sunday",
+   "label": "Sunday",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "t-shirt",
+   "label": "T-Shirt",
+   "category": "Clothes",
+   "evaluable": true
+  },
+  {
+   "id": "table",
+   "label": "Table",
+   "category": "Home",
+   "evaluable": false
+  },
+  {
+   "id": "tall",
+   "label": "Tall",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "teacher",
+   "label": "Teacher",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "team",
+   "label": "Team",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "technology",
+   "label": "Technology",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "telephone",
+   "label": "Telephone",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "television",
+   "label": "Television",
+   "category": "Electronics",
+   "evaluable": true
+  },
+  {
+   "id": "temple",
+   "label": "Temple",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "thank-you",
+   "label": "Thank you",
+   "category": "Greetings",
+   "evaluable": true
+  },
+  {
+   "id": "they",
+   "label": "They",
+   "category": "Pronouns",
+   "evaluable": true
+  },
+  {
+   "id": "thick",
+   "label": "Thick",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "thin",
+   "label": "Thin",
+   "category": "Adjectives",
+   "evaluable": false
+  },
+  {
+   "id": "thursday",
+   "label": "Thursday",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "tight",
+   "label": "Tight",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "time",
+   "label": "Time",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "today",
+   "label": "Today",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "tomorrow",
+   "label": "Tomorrow",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "tool",
+   "label": "Tool",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "train",
+   "label": "Train",
+   "category": "Means of Transportation",
+   "evaluable": true
+  },
+  {
+   "id": "train-station",
+   "label": "Train Station",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "train-ticket",
+   "label": "Train ticket",
+   "category": "Means of Transportation",
+   "evaluable": true
+  },
+  {
+   "id": "transportation",
+   "label": "Transportation",
+   "category": "Means of Transportation",
+   "evaluable": true
+  },
+  {
+   "id": "truck",
+   "label": "Truck",
+   "category": "Means of Transportation",
+   "evaluable": true
+  },
+  {
+   "id": "tuesday",
+   "label": "Tuesday",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "ugly",
+   "label": "Ugly",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "university",
+   "label": "University",
+   "category": "Places",
+   "evaluable": true
+  },
+  {
+   "id": "waiter",
+   "label": "Waiter",
+   "category": "Jobs",
+   "evaluable": true
+  },
+  {
+   "id": "war",
+   "label": "War",
+   "category": "Society",
+   "evaluable": true
+  },
+  {
+   "id": "warm",
+   "label": "Warm",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "we",
+   "label": "We",
+   "category": "Pronouns",
+   "evaluable": true
+  },
+  {
+   "id": "weak",
+   "label": "Weak",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "wednesday",
+   "label": "Wednesday",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "week",
+   "label": "Week",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "wet",
+   "label": "Wet",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "white",
+   "label": "White",
+   "category": "Colours",
+   "evaluable": true
+  },
+  {
+   "id": "wide",
+   "label": "Wide",
+   "category": "Adjectives",
+   "evaluable": true
+  },
+  {
+   "id": "wife",
+   "label": "Wife",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "window",
+   "label": "Window",
+   "category": "Home",
+   "evaluable": true
+  },
+  {
+   "id": "winter",
+   "label": "Winter",
+   "category": "Seasons",
+   "evaluable": true
+  },
+  {
+   "id": "woman",
+   "label": "Woman",
+   "category": "People",
+   "evaluable": true
+  },
+  {
+   "id": "year",
+   "label": "Year",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "yellow",
+   "label": "Yellow",
+   "category": "Colours",
+   "evaluable": true
+  },
+  {
+   "id": "yesterday",
+   "label": "Yesterday",
+   "category": "Days and Time",
+   "evaluable": true
+  },
+  {
+   "id": "you",
+   "label": "You",
+   "category": "Pronouns",
+   "evaluable": true
+  },
+  {
+   "id": "you-plural",
+   "label": "You (plural)",
+   "category": "Pronouns",
+   "evaluable": true
+  },
+  {
+   "id": "young",
+   "label": "Young",
+   "category": "Adjectives",
+   "evaluable": true
+  }
+ ],
+ "tolerance": {
+  "position": [
+   0.4229888319969177,
+   0.6447085797786714
+  ],
+  "handshape": [
+   0.3594849854707718,
+   0.5207131683826447
+  ],
+  "orientation": [
+   0.25590886175632477,
+   0.5032852113246918
+  ],
+  "movement": [
+   0.26194222271442413,
+   0.4648248940706254
+  ]
+ },
+ "evaluation": {
+  "auc_right_vs_wrong_sign": 0.8567,
+  "median_score_right_sign": 90.8,
+  "median_score_wrong_sign": 43.2,
+  "right_sign_scoring_60_or_more": 0.8989,
+  "wrong_sign_scoring_60_or_more": 0.3136,
+  "samples": 880,
+  "evaluable_signs": 237
+ }
+}
