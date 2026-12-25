@@ -69,12 +69,11 @@ def lip_evidence(reader: LipReader, crops: np.ndarray):
     """Embedding and word scores for a short clip of one spoken word.
 
     The lip model learned from sentences with silence around them, so the word is
-    placed between still frames, and only the part around the word is scored.
+    placed between still frames. All frames are scored: the Transformer may write a
+    word several frames before or after it is spoken, and a tighter window loses it.
     """
     still = np.concatenate([np.repeat(crops[:1], STILL, 0), crops, np.repeat(crops[-1:], STILL, 0)])
     log_probs, states = reader.encode(still)
-    inner = slice(STILL - 2, len(still) - STILL + 2)
-    log_probs, states = log_probs[inner], states[inner]
     scores = torch.from_numpy(word_log_likelihoods(log_probs, WORDS))
     return states.mean(0), scores.log_softmax(0).numpy()
 

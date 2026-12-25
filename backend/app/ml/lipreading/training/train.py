@@ -95,6 +95,24 @@ def excerpt(
     return frames, [[a - start + before, b - start + before, w] for a, b, w in chosen]
 
 
+def roughen(frames: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """A shaky or dim, noisy copy, so poor webcams are not a complete surprise."""
+    if rng.random() < 0.5:
+        reach = int(rng.integers(1, 5))
+        moves = rng.integers(-reach, reach + 1, (len(frames), 2))
+        padded = np.pad(frames, ((0, 0), (reach, reach), (reach, reach)), mode="edge")
+        height, width = frames.shape[1:]
+        return np.stack(
+            [
+                f[reach + dy : reach + dy + height, reach + dx : reach + dx + width]
+                for f, (dy, dx) in zip(padded, moves, strict=True)
+            ]
+        )
+    light = rng.uniform(0.2, 0.8)
+    noisy = frames * light + rng.normal(0, rng.uniform(1, 6), frames.shape)
+    return np.clip(noisy, 0, 255).astype(np.uint8)
+
+
 def single_word_accuracy(model, data: GridData, indices: np.ndarray, device) -> float:
     """Share of words read correctly when shown alone, out of the whole vocabulary."""
     rng, right = np.random.default_rng(7), 0
@@ -146,7 +164,14 @@ class WordSupervised(nn.Module):
         return ctc(self.net.head(hidden), targets) + weight * guide
 
 
-def batches(data: GridData, indices: np.ndarray, size: int, seed: int, excerpts: float = 0.0):
+def batches(
+    data: GridData,
+    indices: np.ndarray,
+    size: int,
+    seed: int,
+    excerpts: float = 0.0,
+    rough: float = 0.0,
+):
     rng = np.random.default_rng(seed)
     order = rng.permutation(indices)
     for at in range(0, len(order) - size + 1, size):
@@ -156,6 +181,8 @@ def batches(data: GridData, indices: np.ndarray, size: int, seed: int, excerpts:
             clip, words = data.clip(i), data.meta[i]["words"]
             if rng.random() < excerpts:
                 clip, words = excerpt(clip, words, rng)
+            if rng.random() < rough:
+                clip = roughen(clip, rng)
             rows.append(augment(clip, spoken_words(words, len(clip)), rng))
             texts.append(" ".join(w for *_, w in words))
         x, spoken = (torch.from_numpy(np.stack(part)) for part in zip(*rows, strict=True))
@@ -286,6 +313,7 @@ def main() -> None:
             hyper["batch_size"],
             cfg["seed"] * 100_003 + epoch,
             cfg["excerpts"],
+            cfg["rough_video"],
         ),
         len(splits["train"]) // hyper["batch_size"],
         lambda net, batch: net.loss(batch, cfg["word_guidance"], device),

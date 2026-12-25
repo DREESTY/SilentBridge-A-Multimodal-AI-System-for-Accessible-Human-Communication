@@ -500,3 +500,31 @@ def test_promotion_uses_validation_and_skips_the_leaky_split(tmp_path):
         registry.register(ModelEntry(name, "1", "sign", "", "", "", "", "", metrics))
     assert promote(registry, "sign") == "a"
     assert registry.get("a").serving and not registry.get("b").serving
+
+
+def test_word_scores_do_not_depend_on_when_the_model_writes_the_word():
+    from app.ml.fusion.training.data import WORDS, lip_evidence
+    from app.ml.lipreading.inference.ctc import encode
+
+    class Early:
+        """Writes "green" long before the word is spoken, as a Transformer may."""
+
+        def encode(self, crops):
+            log_probs = np.full((len(crops), 28), np.log(1e-4), np.float32)
+            log_probs[:, 0] = np.log(0.99)
+            for k, token in enumerate(encode("green")):
+                log_probs[5 + 2 * k, [0, token]] = np.log([1e-4, 0.99])
+            return log_probs, np.zeros((len(crops), 4), np.float32)
+
+    _, scores = lip_evidence(Early(), np.zeros((12, 40, 72), np.uint8))
+    assert WORDS[int(np.argmax(scores))] == "green"
+
+
+def test_rough_video_keeps_shape_and_type():
+    from app.ml.lipreading.training.train import roughen
+
+    clip = np.random.default_rng(0).integers(0, 255, (20, 40, 72), dtype=np.uint8)
+    for seed in range(8):
+        rough = roughen(clip, np.random.default_rng(seed))
+        assert rough.shape == clip.shape and rough.dtype == np.uint8
+        assert not np.array_equal(rough, clip)

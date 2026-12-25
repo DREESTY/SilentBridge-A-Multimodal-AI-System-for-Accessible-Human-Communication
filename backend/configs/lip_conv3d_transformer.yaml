@@ -8,6 +8,7 @@ speakers: [s1, s2, s4, s5]
 unseen_speakers: [s3]
 word_guidance: 1.0  # weight of the per-frame word loss, training only
 excerpts: 0  # whole sentences only; see the _words config for the second stage
+rough_video: 0  # share of training clips made shaky, or dim and noisy
 model:
   kind: conv3d_transformer
   width: 192
