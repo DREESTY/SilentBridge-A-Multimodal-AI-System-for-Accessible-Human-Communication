@@ -14,12 +14,12 @@ model:
   heads: 5
   dropout: 0.25
 training:
-  epochs: 80
+  epochs: 60
   batch_size: 48
   lr: 0.0008
   weight_decay: 0.03
   label_smoothing: 0.1
   warmup_fraction: 0.08
-  patience: 16
+  patience: 12
   grad_clip: 1.0
-augment: {trim: 0.15, frame_drop: 0.3, mirror: 0.2, rotate: 0.07, scale: 0.08, shift: 0.05, noise: 0.008, hand_dropout: 0.25}
+augment: {trim: 0.15, frame_drop: 0.3, mirror: 0.2, rotate: 0.07, scale: 0.08, shift: 0.05, noise: 0.008, hand_dropout: 0.25, webcam_crop: 0.5}

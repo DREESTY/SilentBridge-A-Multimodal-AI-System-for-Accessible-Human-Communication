@@ -69,8 +69,8 @@ def train_forest(cfg: dict, train, val, test, classes: int) -> tuple:
         n_jobs=4,
         random_state=cfg["seed"],
     )
-    x = train.features()
-    forest.fit(baseline_features(x), train.labels)
+    x, y = train.both_views()
+    forest.fit(baseline_features(x), y)
     seconds = time.time() - began
 
     def full(split_x: np.ndarray) -> np.ndarray:
@@ -78,11 +78,13 @@ def train_forest(cfg: dict, train, val, test, classes: int) -> tuple:
         probs[:, forest.classes_] = forest.predict_proba(baseline_features(split_x))
         return probs
 
-    val_probs, test_x = full(val.features()), test.features()
-    threshold, _, _ = pick_threshold(val_probs, val.labels, cfg["target_precision"])
+    val_x, val_y = val.both_views()
+    val_probs, test_x = full(val_x), test.features()
+    threshold, _, _ = pick_threshold(val_probs, val_y, cfg["target_precision"])
     forest.n_jobs = 1
     latency = measure_latency(lambda: forest.predict_proba(baseline_features(test_x[:1])), 15, 2)
-    return forest, val_probs, full(test_x), threshold, latency, seconds
+    webcam_probs = full(test.features(webcam=True))
+    return forest, val_probs, full(test_x), webcam_probs, threshold, latency, seconds
 
 
 def main() -> None:
@@ -122,9 +124,10 @@ def main() -> None:
     history: list[dict] = []
     parameters = None
     if cfg["model"]["kind"] == "random_forest":
-        forest, val_probs, test_probs, threshold, latency, seconds = train_forest(
+        forest, val_probs, test_probs, webcam_probs, threshold, latency, seconds = train_forest(
             cfg, train, val, test, classes
         )
+        val_labels = np.concatenate([val.labels, val.labels])
         file = args.models_dir / f"{cfg['name']}.joblib"
         args.models_dir.mkdir(parents=True, exist_ok=True)
         joblib.dump(forest, file, compress=3)
@@ -134,8 +137,8 @@ def main() -> None:
         model = build_sign_model(kind, FEATURES, classes, **options)
         parameters = sum(p.numel() for p in model.parameters())
         hyper = cfg["training"]
-        val_x = val.features()
-        val_y = torch.from_numpy(val.labels)
+        val_x, val_labels = val.both_views()
+        val_y = torch.from_numpy(val_labels)
 
         def loss_fn(net, batch):
             x, y = (t.to(device) for t in batch)
@@ -143,7 +146,7 @@ def main() -> None:
 
         def validate(net) -> dict:
             logits = predict_logits(net, val_x, device)
-            scores = classification_metrics(val.labels, softmax(logits), classes)
+            scores = classification_metrics(val_labels, softmax(logits), classes)
             return {
                 "val_loss": float(F.cross_entropy(torch.from_numpy(logits), val_y)),
                 "val_accuracy": scores["accuracy"],
@@ -168,11 +171,14 @@ def main() -> None:
         )
         history, seconds = result.history, result.seconds
         val_logits = predict_logits(model, val_x, device)
-        temperature = fit_temperature(val_logits, val.labels)
+        temperature = fit_temperature(val_logits, val_labels)
         val_probs = softmax(val_logits, temperature)
-        threshold, _, _ = pick_threshold(val_probs, val.labels, cfg["target_precision"])
+        threshold, _, _ = pick_threshold(val_probs, val_labels, cfg["target_precision"])
         test_x = test.features()
         test_probs = softmax(predict_logits(model, test_x, device), temperature)
+        webcam_probs = softmax(
+            predict_logits(model, test.features(webcam=True), device), temperature
+        )
         model.cpu()
         torch.set_num_threads(1)
         one = torch.from_numpy(test_x[:1])
@@ -194,8 +200,10 @@ def main() -> None:
 
     test_report = final_report(test_probs, test.labels, classes, threshold) | latency
     test_report["threshold"] = threshold
-    val_report = final_report(val_probs, val.labels, classes, threshold)
-    log.info("test: %s", {k: v for k, v in test_report.items()})
+    webcam_report = final_report(webcam_probs, test.labels, classes, threshold)
+    val_report = final_report(val_probs, val_labels, classes, threshold)
+    log.info("test: %s", test_report)
+    log.info("webcam view: %s", webcam_report)
     tracker.metrics({f"test_{k}": v for k, v in test_report.items()})
     tracker.close()
 
@@ -204,7 +212,8 @@ def main() -> None:
     np.savez_compressed(
         reports / f"{cfg['name']}.npz",
         val_probs=val_probs.astype(np.float32),
-        val_labels=val.labels,
+        val_labels=val_labels,
+        webcam_probs=webcam_probs.astype(np.float32),
         test_probs=test_probs.astype(np.float32),
         test_labels=test.labels,
         test_index=test.kept,
@@ -216,11 +225,11 @@ def main() -> None:
             version=cfg["version"],
             task="sign",
             architecture=cfg["architecture"],
-            dataset=f"INCLUDE, 263 signs, {cfg['protocol'].replace('_', '-')} split",
+            dataset=f"INCLUDE, {classes} signs, {cfg['protocol'].replace('_', '-')} split",
             trained_at=datetime.now(UTC).isoformat(timespec="seconds"),
             checkpoint=file.name,
             sha256=sha256_file(file),
-            metrics={"test": test_report, "validation": val_report},
+            metrics={"test": test_report, "webcam": webcam_report, "validation": val_report},
             hyperparameters={**cfg["model"], **cfg.get("training", {}), "seed": cfg["seed"]},
             history=history,
             training_seconds=round(seconds, 1),

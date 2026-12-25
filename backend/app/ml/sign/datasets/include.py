@@ -20,6 +20,11 @@ from pathlib import Path
 import numpy as np
 
 SPLITS = ("train", "test")
+LABELS = {  # folder names that need tidying before people read them
+    "big-large": "Big or large",
+    "small-little": "Small or little",
+    "ex-monsoon": "Monsoon",
+}
 TAKE_GAP = 5  # file numbers closer than this belong to one sitting
 
 
@@ -191,7 +196,7 @@ def convert(source: Path, destination: Path) -> SignData:
                     slug(sign),
                     {
                         "id": slug(sign),
-                        "label": label[:1].upper() + label[1:],
+                        "label": LABELS.get(slug(sign), label[:1].upper() + label[1:]),
                         "category": category.replace("_", " "),
                     },
                 )

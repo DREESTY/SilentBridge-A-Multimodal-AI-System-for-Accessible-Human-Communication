@@ -57,7 +57,7 @@ def _find(sign_id: str) -> int:
 
 def _item(index: int) -> VocabularyItem:
     lib, sign = library(), library().signs[index]
-    hands = int((lib.present[index].mean(0) > 0.4).sum())
+    hands = int((lib.present[index].mean(0) > 0.35).sum())
     return VocabularyItem(
         **sign, hands=max(hands, 1), duration_seconds=round(float(lib.durations[index]), 2)
     )

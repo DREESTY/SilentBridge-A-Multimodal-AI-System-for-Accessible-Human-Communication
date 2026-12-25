@@ -13,12 +13,14 @@ from app.ml.sign.datasets.include import SignData
 from app.ml.sign.preprocessing.features import (
     UnusableLandmarks,
     active_span,
+    hide_below,
     normalise,
     resample_pose,
     to_features,
 )
 
 log = logging.getLogger("train")
+WEBCAM_LINE = 1.3  # a typical laptop framing, in shoulder widths below the shoulders
 
 
 class PreparedSplit:
@@ -44,10 +46,22 @@ class PreparedSplit:
     def __len__(self) -> int:
         return len(self.clips)
 
-    def features(self) -> np.ndarray:
-        return np.stack(
-            [to_features(*resample_pose(xy, present, self.length)) for xy, present in self.clips]
-        )
+    def features(self, webcam: bool = False) -> np.ndarray:
+        """Model input for every clip, as filmed or cropped to a webcam's view."""
+        rows = []
+        for xy, present in self.clips:
+            if webcam:
+                cropped, seen = hide_below(xy, present, WEBCAM_LINE)
+                if seen.any():
+                    span = active_span(seen)
+                    xy, present = cropped[span], seen[span]
+            rows.append(to_features(*resample_pose(xy, present, self.length)))
+        return np.stack(rows)
+
+    def both_views(self) -> tuple[np.ndarray, np.ndarray]:
+        """Every clip twice, as filmed and as a webcam would frame it."""
+        x = np.concatenate([self.features(), self.features(webcam=True)])
+        return x, np.concatenate([self.labels, self.labels])
 
     def augmented_batches(self, batch_size: int, seed: int, cfg: dict):
         """One shuffled epoch. The seed fully determines order and augmentation."""

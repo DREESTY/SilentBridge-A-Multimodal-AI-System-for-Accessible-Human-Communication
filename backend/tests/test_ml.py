@@ -48,6 +48,30 @@ def test_short_tracking_gaps_are_filled_and_long_ones_are_not():
     assert present[10:13, 1].all() and not present[20:34, 1].any()
 
 
+def test_resting_hands_do_not_count_as_signing():
+    clip = signing_clip()
+    aspect = 1.0
+    xy, present = F.normalise(clip, aspect)
+    assert present[:, 1].any()
+    low = clip.copy()
+    shoulders = low[:, [F.LEFT_SHOULDER, F.RIGHT_SHOULDER]]
+    width = np.linalg.norm(shoulders[:, 0] - shoulders[:, 1], axis=1).max()
+    drop = shoulders[:, :, 1].max() + 3.4 * width - low[:, F.RIGHT_HAND, 1].mean()
+    low[:, F.RIGHT_HAND, 1] += drop
+    assert not F.normalise(low, aspect)[1][:, 1].any()
+    assert F.hands_raised(clip[15], aspect)
+    low[:, F.LEFT_HAND] = 0
+    assert not F.hands_raised(low[15], aspect)
+
+
+def test_a_webcam_view_hides_only_what_is_below_its_edge():
+    xy, present = F.normalise(signing_clip(), 1.0)
+    same, seen = F.hide_below(xy, present, 6.0)
+    assert np.array_equal(same, xy) and np.array_equal(seen, present)
+    cropped, seen = F.hide_below(xy, present, -5.0)
+    assert not seen.any() and not cropped[:, F.RIGHT_HAND].any()
+
+
 def test_unusable_clips_raise():
     with pytest.raises(F.UnusableLandmarks):
         F.clip_to_features(np.zeros((20, 75, 2)), 1.0, 16)

@@ -26,6 +26,10 @@ LEFT_SHOULDER, RIGHT_SHOULDER = 11, 12
 FEATURES = len(BODY) * 2 + 21 * 2 * 2 * 2 + 2
 MAX_GAP = 5
 REFERENCE_FPS = 25.0
+# Hands lower than this many shoulder widths below the shoulders are at rest.
+# INCLUDE shows signers head to knee, so idle hands stay visible there; at a
+# webcam they are out of frame. Treating both as "absent" makes them agree.
+REST_LINE = 2.2
 
 
 class UnusableLandmarks(ValueError):
@@ -78,9 +82,30 @@ def normalise(points: np.ndarray, aspect: float) -> tuple[np.ndarray, np.ndarray
         raise UnusableLandmarks("The shoulders are not visible.")
     centre = np.median((left + right) / 2, axis=0)
     xy = (xy - centre) / width
+    return hide_below(np.clip(xy, -6, 6), present, REST_LINE)
+
+
+def hide_below(xy: np.ndarray, present: np.ndarray, line: float) -> tuple[np.ndarray, np.ndarray]:
+    """What a camera whose picture ends ``line`` below the shoulders would show."""
+    xy, present = xy.copy(), present.copy()
+    xy[:, :33, 1] = np.minimum(xy[:, :33, 1], line)
     for column, hand in enumerate((LEFT_HAND, RIGHT_HAND)):
+        present[:, column] &= xy[:, hand, 1].mean(1) <= line
         xy[~present[:, column], hand] = 0
-    return np.clip(xy, -6, 6), present
+    return xy, present
+
+
+def hands_raised(frame: np.ndarray, aspect: float) -> bool:
+    """Whether one raw frame shows a hand above the rest line."""
+    left, right = frame[LEFT_SHOULDER, :2], frame[RIGHT_SHOULDER, :2]
+    if not (np.any(left) and np.any(right)):
+        return False
+    width = float(np.hypot((left[0] - right[0]) * aspect, left[1] - right[1]))
+    lowest = (left[1] + right[1]) / 2 + REST_LINE * width
+    return any(
+        bool(np.any(frame[hand])) and float(frame[hand, 1].mean()) <= lowest
+        for hand in (LEFT_HAND, RIGHT_HAND)
+    )
 
 
 def resample(sequence: np.ndarray, length: int) -> np.ndarray:

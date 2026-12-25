@@ -47,7 +47,7 @@
    "id": "attack",
    "label": "Attack",
    "category": "Society",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "author",
@@ -77,7 +77,7 @@
    "id": "ball",
    "label": "Ball",
    "category": "Society",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "bank",
@@ -101,13 +101,13 @@
    "id": "bed",
    "label": "Bed",
    "category": "Home",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "bedroom",
    "label": "Bedroom",
    "category": "Home",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "bicycle",
@@ -117,7 +117,7 @@
   },
   {
    "id": "big-large",
-   "label": "Big large",
+   "label": "Big or large",
    "category": "Adjectives",
    "evaluable": true
   },
@@ -155,7 +155,7 @@
    "id": "boat",
    "label": "Boat",
    "category": "Means of Transportation",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "book",
@@ -203,7 +203,7 @@
    "id": "car",
    "label": "Car",
    "category": "Means of Transportation",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "card",
@@ -245,7 +245,7 @@
    "id": "city",
    "label": "City",
    "category": "Places",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "clean",
@@ -257,7 +257,7 @@
    "id": "clock",
    "label": "Clock",
    "category": "Electronics",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "clothing",
@@ -359,19 +359,19 @@
    "id": "dog",
    "label": "Dog",
    "category": "Animals",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "door",
    "label": "Door",
    "category": "Home",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "dream",
    "label": "Dream",
    "category": "Home",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "dress",
@@ -389,7 +389,7 @@
    "id": "election",
    "label": "Election",
    "category": "Society",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "energy",
@@ -405,7 +405,7 @@
   },
   {
    "id": "ex-monsoon",
-   "label": "Ex. Monsoon",
+   "label": "Monsoon",
    "category": "Seasons",
    "evaluable": true
   },
@@ -425,7 +425,7 @@
    "id": "fall",
    "label": "Fall",
    "category": "Seasons",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "family",
@@ -491,7 +491,7 @@
    "id": "gift",
    "label": "Gift",
    "category": "Home",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "girl",
@@ -539,7 +539,7 @@
    "id": "grandfather",
    "label": "Grandfather",
    "category": "People",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "grandmother",
@@ -677,7 +677,7 @@
    "id": "it",
    "label": "It",
    "category": "Pronouns",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "job",
@@ -689,7 +689,7 @@
    "id": "key",
    "label": "Key",
    "category": "Home",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "king",
@@ -713,7 +713,7 @@
    "id": "laptop",
    "label": "Laptop",
    "category": "Electronics",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "lawyer",
@@ -731,7 +731,7 @@
    "id": "library",
    "label": "Library",
    "category": "Places",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "light",
@@ -761,7 +761,7 @@
    "id": "loose",
    "label": "Loose",
    "category": "Adjectives",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "loud",
@@ -791,7 +791,7 @@
    "id": "manager",
    "label": "Manager",
    "category": "Jobs",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "market",
@@ -803,7 +803,7 @@
    "id": "marriage",
    "label": "Marriage",
    "category": "Society",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "mean",
@@ -965,7 +965,7 @@
    "id": "pen",
    "label": "Pen",
    "category": "Home",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "pencil",
@@ -977,7 +977,7 @@
    "id": "photograph",
    "label": "Photograph",
    "category": "Home",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "pink",
@@ -1133,7 +1133,7 @@
    "id": "season",
    "label": "Season",
    "category": "Seasons",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "second",
@@ -1151,7 +1151,7 @@
    "id": "shallow",
    "label": "Shallow",
    "category": "Adjectives",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "she",
@@ -1209,7 +1209,7 @@
   },
   {
    "id": "small-little",
-   "label": "Small little",
+   "label": "Small or little",
    "category": "Adjectives",
    "evaluable": true
   },
@@ -1217,7 +1217,7 @@
    "id": "soap",
    "label": "Soap",
    "category": "Home",
-   "evaluable": false
+   "evaluable": true
   },
   {
    "id": "soft",
@@ -1253,7 +1253,7 @@
    "id": "store-or-shop",
    "label": "Store or Shop",
    "category": "Places",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "street-or-road",
@@ -1355,7 +1355,7 @@
    "id": "they",
    "label": "They",
    "category": "Pronouns",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "thick",
@@ -1391,7 +1391,7 @@
    "id": "today",
    "label": "Today",
    "category": "Days and Time",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "tomorrow",
@@ -1415,7 +1415,7 @@
    "id": "train-station",
    "label": "Train Station",
    "category": "Places",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "train-ticket",
@@ -1499,7 +1499,7 @@
    "id": "wet",
    "label": "Wet",
    "category": "Adjectives",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "white",
@@ -1511,7 +1511,7 @@
    "id": "wide",
    "label": "Wide",
    "category": "Adjectives",
-   "evaluable": true
+   "evaluable": false
   },
   {
    "id": "wife",
@@ -1576,29 +1576,29 @@
  ],
  "tolerance": {
   "position": [
-   0.4229888319969177,
-   0.6447085797786714
+   0.32345615327358246,
+   0.5810662090778351
   ],
   "handshape": [
-   0.3594849854707718,
-   0.5207131683826447
+   0.46289339661598206,
+   0.7524943232536317
   ],
   "orientation": [
-   0.25590886175632477,
-   0.5032852113246918
+   0.3678615242242813,
+   0.761848020553589
   ],
   "movement": [
-   0.26194222271442413,
-   0.4648248940706254
+   0.23754970729351044,
+   0.3990846157073975
   ]
  },
  "evaluation": {
-  "auc_right_vs_wrong_sign": 0.8567,
-  "median_score_right_sign": 90.8,
-  "median_score_wrong_sign": 43.2,
-  "right_sign_scoring_60_or_more": 0.8989,
-  "wrong_sign_scoring_60_or_more": 0.3136,
+  "auc_right_vs_wrong_sign": 0.9137,
+  "median_score_right_sign": 94.8,
+  "median_score_wrong_sign": 49.5,
+  "right_sign_scoring_60_or_more": 0.9307,
+  "wrong_sign_scoring_60_or_more": 0.35,
   "samples": 880,
-  "evaluable_signs": 237
+  "evaluable_signs": 244
  }
 }

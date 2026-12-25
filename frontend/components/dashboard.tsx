@@ -59,7 +59,7 @@ export function Dashboard() {
           </li>
         ))}
       </ul>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <HistoryPanel title="Recent activity" limit={6} />
         <Status />
       </div>

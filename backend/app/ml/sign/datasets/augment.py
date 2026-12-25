@@ -6,7 +6,10 @@ import numpy as np
 
 from app.ml.sign.preprocessing.features import (
     LEFT_HAND,
+    REST_LINE,
     RIGHT_HAND,
+    active_span,
+    hide_below,
     mirror,
     resample_pose,
     to_features,
@@ -16,6 +19,12 @@ from app.ml.sign.preprocessing.features import (
 def augment(
     xy: np.ndarray, present: np.ndarray, length: int, rng: np.random.Generator, cfg: dict
 ) -> np.ndarray:
+    # Webcams show less of the body than the dataset's camera did.
+    if rng.random() < cfg.get("webcam_crop", 0.5):
+        cropped, seen = hide_below(xy, present, float(rng.uniform(0.9, REST_LINE)))
+        if seen.any(1).sum() >= 8:
+            span = active_span(seen)
+            xy, present = cropped[span], seen[span]
     frames = len(xy)
     # Random trims teach the model to accept imperfect live segmentation.
     trim = cfg.get("trim", 0.15)

@@ -148,7 +148,7 @@ function SignInsights({ models, table }: { models: ModelReport[]; table?: Compar
           the app performs for someone new. Lines show 95% intervals.
         </p>
         <div className="grid gap-8 md:grid-cols-2">
-          {strict.length > 0 && <Bars title="Take-disjoint split (honest)" bars={bars(strict)} format={(v) => percent(v, 1)} />}
+          {strict.length > 0 && <Bars title="Take-disjoint split (no overlap)" bars={bars(strict)} format={(v) => percent(v, 1)} />}
           {official.length > 0 && <Bars title="Published split (overlapping takes)" bars={bars(official)} format={(v) => percent(v, 1)} />}
         </div>
       </Card>

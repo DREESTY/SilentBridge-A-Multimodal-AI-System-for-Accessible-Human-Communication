@@ -14,11 +14,10 @@ from app.ml.common.calibration import softmax
 from app.ml.common.checkpoint_manager import load_checkpoint
 from app.ml.sign.architectures.models import build_sign_model
 from app.ml.sign.preprocessing.features import (
-    LEFT_HAND,
     LEFT_SHOULDER,
-    RIGHT_HAND,
     UnusableLandmarks,
     clip_to_features,
+    hands_raised,
 )
 
 
@@ -123,7 +122,7 @@ class StreamDecoder:
 
     def _step(self, time: float, frame: np.ndarray, aspect: float) -> StreamUpdate:
         cfg = self.config
-        hands = bool(np.any(frame[LEFT_HAND]) or np.any(frame[RIGHT_HAND]))
+        hands = hands_raised(frame, aspect)
         if hands:
             self.last_active = time
         if not self.frames and not hands:

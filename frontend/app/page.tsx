@@ -35,7 +35,7 @@ const STEPS = [
   { icon: Camera, title: "Your camera", text: "Starts only when you press start. For signing, the picture never leaves your device." },
   { icon: ScanLine, title: "Landmarks", text: "MediaPipe finds 75 points on your body and hands in every frame." },
   { icon: Eye, title: "Movement over time", text: "A neural network reads how those points move, not a single pose." },
-  { icon: MessageSquareText, title: "Words, or an honest “not sure”", text: "Confident signs become text. Anything else is left out, never invented." },
+  { icon: MessageSquareText, title: "Words, or “not sure”", text: "Confident signs become text. Anything else is left out, never invented." },
 ];
 
 const TECHNOLOGY = [

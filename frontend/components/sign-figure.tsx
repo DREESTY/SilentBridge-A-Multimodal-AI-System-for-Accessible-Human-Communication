@@ -32,6 +32,14 @@ export function SignFigure({
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context || frames.length === 0) return;
+    // Frame the whole performance: head to waist at least, wider if the hands travel further.
+    let top = -2.05;
+    let side = 1.25;
+    for (const frame of frames)
+      for (let i = 66; i < frame.length; i += 2) {
+        top = Math.min(top, frame[i + 1]! - 0.15);
+        side = Math.max(side, Math.abs(frame[i]!) + 0.15);
+      }
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let request = 0;
     let previous = performance.now();
@@ -45,13 +53,13 @@ export function SignFigure({
       }
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.clearRect(0, 0, width, height);
-      const unit = Math.min(width / 2.9, height / 3);
+      const unit = Math.min(width / (2 * side), height / (1.6 - top));
       const at = Math.min(1, progress.current) * (frames.length - 1);
       const frame = frames[Math.round(at)]!;
       drawFigure(
         context,
         frame,
-        (x, y) => [width / 2 + x * unit, height * 0.42 + y * unit],
+        (x, y) => [width / 2 + x * unit, (y - top) * unit],
         { body: "#5d8d95", left: "#ff8a68", right: "#7be0da", joint: "#ffffff" },
         unit,
         true,
