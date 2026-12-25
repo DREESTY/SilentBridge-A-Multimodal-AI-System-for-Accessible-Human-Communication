@@ -16,11 +16,14 @@ from importlib.util import find_spec
 from pathlib import Path
 from threading import Lock
 
+import numpy as np
+
 from app.core.config import get_settings
 from app.core.errors import AppError, InvalidMedia, ModelUnavailable
 from app.schemas.ml import SpeechResponse
 
 _lock = Lock()
+SAMPLE_RATE = 16000
 
 
 def whisper_state() -> tuple[str, str, str | None]:
@@ -47,18 +50,38 @@ def _whisper():
     )
 
 
+def decode_audio(path: Path) -> np.ndarray:
+    """Mono float samples at 16 kHz.
+
+    faster-whisper ships its own version of this, but it breaks with recent PyAV.
+    """
+    import av
+
+    resampler = av.AudioResampler(format="s16", layout="mono", rate=SAMPLE_RATE)
+    parts = []
+    try:
+        with av.open(str(path)) as container:
+            if not container.streams.audio:
+                raise InvalidMedia("The recording has no readable audio.")
+            for frame in container.decode(audio=0):
+                frame.pts = None
+                parts += [f.to_ndarray().ravel() for f in resampler.resample(frame)]
+            parts += [f.to_ndarray().ravel() for f in resampler.resample(None)]
+    except av.error.FFmpegError as exc:
+        raise InvalidMedia("The recording has no readable audio.") from exc
+    if not parts:
+        raise InvalidMedia("The recording has no readable audio.")
+    return np.concatenate(parts).astype(np.float32) / 32768
+
+
 def transcribe(path: Path, language: str | None) -> SpeechResponse:
     state, detail, name = whisper_state()
     if state != "ready":
         raise ModelUnavailable(detail)
-    from faster_whisper.audio import decode_audio
 
     began = time.perf_counter()
-    try:
-        audio = decode_audio(str(path))
-    except Exception as exc:
-        raise InvalidMedia("The recording has no readable audio.") from exc
-    duration = len(audio) / 16000
+    audio = decode_audio(path)
+    duration = len(audio) / SAMPLE_RATE
     limit = get_settings().max_audio_seconds
     if duration > limit:
         raise InvalidMedia(f"The recording is longer than {limit:.0f} seconds.", 422, "too_long")

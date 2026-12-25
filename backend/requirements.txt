@@ -16,4 +16,5 @@ SQLAlchemy==2.1.10
 alembic==1.20.1
 psycopg[binary]==3.3.11
 faster-whisper==1.2.1
+av==19.1.0
 pyttsx3==2.99; sys_platform == "win32"

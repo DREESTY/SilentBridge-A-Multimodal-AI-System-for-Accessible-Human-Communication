@@ -1,5 +1,7 @@
 import json
+import wave
 
+import numpy as np
 import pytest
 
 from tests.conftest import CLIENT, signing_clip
@@ -188,6 +190,23 @@ def test_cors_allows_only_configured_origins(client):
     assert ok.headers["access-control-allow-origin"] == "http://localhost:3000"
     bad = client.get("/api/health", headers={"Origin": "https://evil.example"})
     assert "access-control-allow-origin" not in bad.headers
+
+
+def test_audio_is_decoded_to_16_khz_mono(tmp_path):
+    from app.services.speech_service import decode_audio
+
+    rate = 22050
+    tone = np.sin(2 * np.pi * 440 * np.arange(rate * 2) / rate) * 16000
+    path = tmp_path / "tone.wav"
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(2)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(np.repeat(tone.astype("<i2"), 2).tobytes())
+    audio = decode_audio(path)
+    assert abs(len(audio) - 32000) < 200
+    assert np.abs(np.fft.rfft(audio[:16000])).argmax() == 440
+    assert 0.4 < np.abs(audio).max() < 0.6
 
 
 def test_transcription_rejects_non_audio(client):

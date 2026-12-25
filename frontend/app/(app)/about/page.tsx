@@ -71,7 +71,7 @@ export default function Page() {
           <h2 className={h2}>Limits</h2>
           <ul className="mt-4 grid max-w-3xl list-disc gap-3 pl-6 text-lg text-muted marker:text-accent">
             <li><strong className="text-ink">Single signs only.</strong> ISL has its own grammar, facial expressions and use of space. Recognising words one by one is not translation.</li>
-            <li><strong className="text-ink">A small group of signers.</strong> The recordings come from seven students at one school for the Deaf in Chennai. Regional variants, ages and signing styles beyond theirs are not represented.</li>
+            <li><strong className="text-ink">A small group of signers.</strong> The recordings come from a small group of deaf students at one school for the Deaf in Chennai. Regional variants, ages and signing styles beyond theirs are not represented.</li>
             <li><strong className="text-ink">Studio conditions.</strong> Training clips have steady cameras and good light. Expect more mistakes in dim rooms or at unusual angles.</li>
             <li><strong className="text-ink">Lip reading covers 51 words.</strong> It learned from British English command sentences and can&apos;t read ordinary conversation.</li>
             <li><strong className="text-ink">Not for critical use.</strong> Don&apos;t use it for medical, legal or emergency communication. Ask for a qualified interpreter.</li>
