@@ -103,7 +103,10 @@ computers will be faster. The worker version also keeps the page responsive.
 ## 2. Lip reading
 
 <!-- results:lip -->
-*No trained model yet.*
+| Model | Speakers | Word error rate (95% interval) | Character error rate | Sentences fully right | Loss | Clips |
+| --- | --- | --- | --- | --- | --- | --- |
+| CNN + BiLSTM (served) | known | 7.2% (6.2 to 8.4%) | 3.0% | 63.3% | 0.10 | 319 |
+| CNN + BiLSTM (served) | new | 46.4% (44.9 to 47.9%) | 32.9% | 3.4% | 1.33 | 834 |
 <!-- /results -->
 
 Learning with CTC alone was slow: after five epochs the baseline still had a 57%
@@ -112,17 +115,43 @@ now adds a small word classifier for each frame, which is dropped afterwards. Wi
 with a fourth training speaker added at the same time, the error was 24% after five
 epochs.
 
+**Words shown alone.** The model had only seen whole sentences, and a word cut out of one
+looked to it like the start of a sentence. With 160 colour words from validation clips and
+four answers to choose from, it was right 97% of the time in context and 32% alone. Two
+changes follow. Single words are now placed between still frames before scoring (56%).
+And training now cuts 35% of clips down to one to three words. **The figures here are from
+the model trained before that second change**; retraining is still to be done.
+
 **Poor video, word error rate on 200 clips:**
 
 <!-- results:conditions -->
-*No trained model yet.*
+| Video | CNN + BiLSTM (served), known | CNN + BiLSTM (served), new |
+| --- | --- | --- |
+| Clean | 7.5% | 43.4% |
+| Dark | 53.6% | 69.2% |
+| Far away | 26.9% | 37.1% |
+| Blurred | 32.8% | 38.4% |
+| Low frame rate | 9.5% | 43.3% |
+| Unsteady | 8.2% | 44.0% |
 <!-- /results -->
 
 ## 3. Fusion
 
 <!-- results:fusion -->
-*No trained model yet.*
+| Input | Signing only | Lips only | Equal pooling | Tuned pooling | Concatenation | Attention gate |
+| --- | --- | --- | --- | --- | --- | --- |
+| Clean | 100.0% | 46.8% | 72.2% | 100.0% | 100.0% | 100.0% |
+| Sign degraded | 99.8% | 44.2% | 66.5% | 98.0% | 99.8% | 100.0% |
+| Lip degraded | 100.0% | 27.3% | 51.0% | 100.0% | 100.0% | 100.0% |
+| Both degraded | 99.2% | 25.8% | 54.8% | 99.0% | 99.2% | 100.0% |
+| Sign missing | – | 46.5% | 46.5% | 46.5% | 47.8% | 45.8% |
+| Lip missing | 100.0% | – | 100.0% | 100.0% | 100.0% | 100.0% |
 <!-- /results -->
+
+Signing alone already gets almost every one of these four words right, so fusion has little
+room to help when signs are visible. Its value here is in not doing harm: equal pooling
+lets poor lip readings spoil good sign readings, and the tuned and learned methods don't.
+The test has only 10 different sign recordings.
 
 Pairs combine a sign clip and a spoken word segment of the same meaning. See the
 [model card](MODEL_CARD_FUSION.md) for what this can and can't show.

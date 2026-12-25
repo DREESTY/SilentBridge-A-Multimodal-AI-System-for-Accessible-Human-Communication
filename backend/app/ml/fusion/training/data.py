@@ -23,6 +23,7 @@ from app.ml.sign.inference.recognizer import SignRecognizer
 from app.ml.sign.preprocessing.features import LEFT_HAND, RIGHT_HAND, UnusableLandmarks
 
 WORDS = ["blue", "green", "red", "white"]
+STILL = 25  # still frames on each side of a spoken word
 
 
 @dataclass
@@ -65,7 +66,15 @@ def sign_evidence(model: SignRecognizer, points: np.ndarray, aspect: float):
 
 
 def lip_evidence(reader: LipReader, crops: np.ndarray):
-    log_probs, states = reader.encode(crops)
+    """Embedding and word scores for a short clip of one spoken word.
+
+    The lip model learned from sentences with silence around them, so the word is
+    placed between still frames, and only the part around the word is scored.
+    """
+    still = np.concatenate([np.repeat(crops[:1], STILL, 0), crops, np.repeat(crops[-1:], STILL, 0)])
+    log_probs, states = reader.encode(still)
+    inner = slice(STILL - 2, len(still) - STILL + 2)
+    log_probs, states = log_probs[inner], states[inner]
     scores = torch.from_numpy(word_log_likelihoods(log_probs, WORDS))
     return states.mean(0), scores.log_softmax(0).numpy()
 

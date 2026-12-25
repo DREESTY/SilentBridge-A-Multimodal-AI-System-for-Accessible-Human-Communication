@@ -7,6 +7,7 @@ threads: 4
 speakers: [s1, s2, s4, s5]
 unseen_speakers: [s3]
 word_guidance: 1.0  # weight of the per-frame word loss, training only
+excerpts: 0.35  # share of training clips cut down to one to three words
 model:
   kind: cnn_bilstm
   width: 192

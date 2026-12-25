@@ -21,7 +21,14 @@ recording sessions and a lip-reading speaker never trained on. "Degraded" adds n
 missing frames.
 
 <!-- results:fusion -->
-*No trained model yet.*
+| Input | Signing only | Lips only | Equal pooling | Tuned pooling | Concatenation | Attention gate |
+| --- | --- | --- | --- | --- | --- | --- |
+| Clean | 100.0% | 46.8% | 72.2% | 100.0% | 100.0% | 100.0% |
+| Sign degraded | 99.8% | 44.2% | 66.5% | 98.0% | 99.8% | 100.0% |
+| Lip degraded | 100.0% | 27.3% | 51.0% | 100.0% | 100.0% | 100.0% |
+| Both degraded | 99.2% | 25.8% | 54.8% | 99.0% | 99.2% | 100.0% |
+| Sign missing | – | 46.5% | 46.5% | 46.5% | 47.8% | 45.8% |
+| Lip missing | 100.0% | – | 100.0% | 100.0% | 100.0% | 100.0% |
 <!-- /results -->
 
 The method served is the one with the best validation accuracy across all conditions.

@@ -74,6 +74,47 @@ def augment(
     return np.ascontiguousarray(x, dtype=np.float32), spoken
 
 
+def excerpt(
+    clip: np.ndarray, words: list, rng: np.random.Generator, longest: int = 3
+) -> tuple[np.ndarray, list]:
+    """One to three neighbouring words between still frames, as long as the clip.
+
+    People may say a single word to the app. Trained on whole sentences only, the
+    network expects every clip to open with a command verb.
+    """
+    count = int(rng.integers(1, min(longest, len(words)) + 1))
+    first = int(rng.integers(0, len(words) - count + 1))
+    chosen = words[first : first + count]
+    start, stop = max(0, chosen[0][0] - 3), min(len(clip), chosen[-1][1] + 3)
+    piece = clip[start:stop]
+    before = int(rng.integers(0, len(clip) - len(piece) + 1))
+    after = len(clip) - len(piece) - before
+    frames = np.concatenate(
+        [np.repeat(piece[:1], before, 0), piece, np.repeat(piece[-1:], after, 0)]
+    )
+    return frames, [[a - start + before, b - start + before, w] for a, b, w in chosen]
+
+
+def single_word_accuracy(model, data: GridData, indices: np.ndarray, device) -> float:
+    """Share of words read correctly when shown alone, out of the whole vocabulary."""
+    rng, right = np.random.default_rng(7), 0
+    with torch.inference_mode():
+        for at in range(0, len(indices), 32):
+            clips, truth = [], []
+            for i in indices[at : at + 32]:
+                words = data.meta[i]["words"]
+                word = words[int(rng.integers(len(words)))]
+                frames, _ = excerpt(data.clip(i), [word], rng, longest=1)
+                clips.append(to_input(frames))
+                truth.append(word[2])
+            rows = model(torch.from_numpy(np.stack(clips)).to(device)).float().log_softmax(-1).cpu()
+            right += sum(
+                beam_decode(r, lexicon=LEXICON) == w
+                for r, w in zip(rows.numpy(), truth, strict=True)
+            )
+    return right / len(indices)
+
+
 def spoken_words(words: list, frames: int) -> np.ndarray:
     """Which word is being said in each frame. Zero is silence."""
     out = np.zeros(frames, dtype=np.int64)
@@ -105,17 +146,20 @@ class WordSupervised(nn.Module):
         return ctc(self.net.head(hidden), targets) + weight * guide
 
 
-def batches(data: GridData, indices: np.ndarray, size: int, seed: int):
+def batches(data: GridData, indices: np.ndarray, size: int, seed: int, excerpts: float = 0.0):
     rng = np.random.default_rng(seed)
     order = rng.permutation(indices)
     for at in range(0, len(order) - size + 1, size):
         index = order[at : at + size]
-        rows = []
+        rows, texts = [], []
         for i in index:
-            clip = data.clip(i)
-            rows.append(augment(clip, spoken_words(data.meta[i]["words"], len(clip)), rng))
+            clip, words = data.clip(i), data.meta[i]["words"]
+            if rng.random() < excerpts:
+                clip, words = excerpt(clip, words, rng)
+            rows.append(augment(clip, spoken_words(words, len(clip)), rng))
+            texts.append(" ".join(w for *_, w in words))
         x, spoken = (torch.from_numpy(np.stack(part)) for part in zip(*rows, strict=True))
-        yield x, [encode(data.text(i)) for i in index], spoken
+        yield x, [encode(text) for text in texts], spoken
 
 
 def ctc(logits: torch.Tensor, targets: list[list[int]]) -> torch.Tensor:
@@ -228,7 +272,11 @@ def main() -> None:
     result = fit(
         guided,
         lambda epoch: batches(
-            data, splits["train"], hyper["batch_size"], cfg["seed"] * 100_003 + epoch
+            data,
+            splits["train"],
+            hyper["batch_size"],
+            cfg["seed"] * 100_003 + epoch,
+            cfg["excerpts"],
         ),
         len(splits["train"]) // hyper["batch_size"],
         lambda net, batch: net.loss(batch, cfg["word_guidance"], device),
@@ -251,7 +299,7 @@ def main() -> None:
         rows, loss = run(model, data, index, device)
         metrics[split] = report(
             rows, [data.text(i) for i in index], [data.meta[i]["speaker"] for i in index]
-        ) | {"loss": loss}
+        ) | {"loss": loss, "single_word_accuracy": single_word_accuracy(model, data, index, device)}
         log.info("%s: %s", split, metrics[split])
     metrics["conditions"] = {}
     for speakers_kind in ("test_seen", "test_unseen"):

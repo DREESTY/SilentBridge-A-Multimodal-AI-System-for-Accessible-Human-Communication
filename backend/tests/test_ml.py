@@ -476,3 +476,16 @@ def test_word_guidance_labels_follow_the_timings():
     model.loss(batch, 1.0, torch.device("cpu")).backward()
     assert model.words.weight.grad.abs().sum() > 0
     assert not any(name.startswith("words") for name in model.net.state_dict())
+
+
+def test_excerpts_keep_length_and_move_word_timings():
+    from app.ml.lipreading.training.train import excerpt
+
+    clip = np.arange(75, dtype=np.uint8)[:, None, None] * np.ones((1, 40, 72), np.uint8)
+    words = [[10, 15, "bin"], [15, 20, "blue"], [20, 24, "at"], [24, 30, "f"]]
+    for seed in range(20):
+        frames, moved = excerpt(clip, words, np.random.default_rng(seed))
+        assert frames.shape == clip.shape and 1 <= len(moved) <= 3
+        for start, stop, word in moved:
+            original = next(w for w in words if w[2] == word)
+            assert frames[start, 0, 0] == original[0] and stop - start == original[1] - original[0]

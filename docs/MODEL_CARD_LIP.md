@@ -28,7 +28,10 @@ Lower is better. "Known" speakers were in training, but the test sentences were 
 at best.**
 
 <!-- results:lip -->
-*No trained model yet.*
+| Model | Speakers | Word error rate (95% interval) | Character error rate | Sentences fully right | Loss | Clips |
+| --- | --- | --- | --- | --- | --- | --- |
+| CNN + BiLSTM (served) | known | 7.2% (6.2 to 8.4%) | 3.0% | 63.3% | 0.10 | 319 |
+| CNN + BiLSTM (served) | new | 46.4% (44.9 to 47.9%) | 32.9% | 3.4% | 1.33 | 834 |
 <!-- /results -->
 
 ### Word error rate by video condition
@@ -36,7 +39,14 @@ at best.**
 200 clips per column. Conditions are simulated on the mouth crops.
 
 <!-- results:conditions -->
-*No trained model yet.*
+| Video | CNN + BiLSTM (served), known | CNN + BiLSTM (served), new |
+| --- | --- | --- |
+| Clean | 7.5% | 43.4% |
+| Dark | 53.6% | 69.2% |
+| Far away | 26.9% | 37.1% |
+| Blurred | 32.8% | 38.4% |
+| Low frame rate | 9.5% | 43.3% |
+| Unsteady | 8.2% | 44.0% |
 <!-- /results -->
 
 ## Limits and risks
