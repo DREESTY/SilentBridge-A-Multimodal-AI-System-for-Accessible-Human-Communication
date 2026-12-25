@@ -168,13 +168,10 @@ scripts/download_data.sh 1 2 3 4 5
 python scripts/preprocess.py sign
 python scripts/preprocess.py lip --speakers 1 2 3 4 5
 scripts/run_sign_experiments.sh
-cd backend
-python -m app.ml.lipreading.training.train --config configs/lip_cnn_bilstm.yaml
-python -m app.ml.lipreading.training.train --config configs/lip_conv3d_transformer.yaml
-python -m app.ml.fusion.training.train --config configs/fusion.yaml
+scripts/run_lip_experiments.sh          # lip reading, then fusion
 ```
 
-Add `--resume` to continue after an interruption. A GPU is used if there is one; every
+Run a script again after an interruption, with `--resume` for the sign models. A GPU is used if there is one; every
 result here comes from a laptop CPU.
 
 ## Results

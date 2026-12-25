@@ -489,3 +489,14 @@ def test_excerpts_keep_length_and_move_word_timings():
         for start, stop, word in moved:
             original = next(w for w in words if w[2] == word)
             assert frames[start, 0, 0] == original[0] and stop - start == original[1] - original[0]
+
+
+def test_promotion_uses_validation_and_skips_the_leaky_split(tmp_path):
+    from app.ml.common.promote import promote
+
+    registry = ModelRegistry(tmp_path)
+    for name, val, test in (("a", 0.7, 0.1), ("b", 0.6, 0.9), ("c-official", 0.99, 0.99)):
+        metrics = {"validation": {"macro_f1": val}, "test": {"macro_f1": test}}
+        registry.register(ModelEntry(name, "1", "sign", "", "", "", "", "", metrics))
+    assert promote(registry, "sign") == "a"
+    assert registry.get("a").serving and not registry.get("b").serving
