@@ -69,6 +69,7 @@ export function extension(mime: string): string {
 
 export interface LandmarkClip {
   frames: number[][];
+  duration_seconds?: number;
   aspect_ratio: number;
 }
 

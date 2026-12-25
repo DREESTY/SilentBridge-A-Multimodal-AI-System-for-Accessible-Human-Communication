@@ -2,6 +2,7 @@
 
 export const POINTS = 75;
 export const FLAT = POINTS * 2;
+export const MIN_HAND_FRAMES = 5;
 export const LEFT_HAND = 33;
 export const RIGHT_HAND = 54;
 
@@ -61,10 +62,11 @@ export const BODY_BONES: [number, number][] = [
 ];
 
 /** Drop resting frames before and after a sign so practice compares like with like. */
-export function trimToHands(frames: number[][], pad = 3): number[][] {
-  const first = frames.findIndex(hasHands);
-  if (first < 0) return [];
-  let last = frames.length - 1;
-  while (last > first && !hasHands(frames[last]!)) last--;
-  return frames.slice(Math.max(0, first - pad), last + pad + 1);
+export function signedPart(captured: { frame: number[]; time: number }[], pad = 0.12) {
+  const seen = captured.filter((c) => hasHands(c.frame));
+  if (seen.length < MIN_HAND_FRAMES) return null;
+  const from = seen[0]!.time - pad;
+  const to = seen.at(-1)!.time + pad;
+  const kept = captured.filter((c) => c.time >= from && c.time <= to);
+  return { frames: kept.map((c) => c.frame), duration_seconds: Math.max(0.1, kept.at(-1)!.time - kept[0]!.time) };
 }

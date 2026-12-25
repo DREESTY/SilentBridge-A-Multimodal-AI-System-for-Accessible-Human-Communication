@@ -163,6 +163,29 @@ def test_practising_the_reference_itself_scores_high_and_is_saved(client):
     assert progress["signs_practised"] == progress["signs_passed"] == 1
 
 
+def test_a_slow_camera_does_not_ruin_a_good_attempt(client):
+    reference = client.get("/api/learning/vocabulary/red/reference").json()
+    seconds = reference["sign"]["duration_seconds"]
+    step = max(2, round(len(reference["frames"]) / seconds / 7))  # about 7 frames a second
+    body = {
+        "sign_id": "red", "frames": reference["frames"][::step], "aspect_ratio": 1.0,
+        "duration_seconds": seconds,
+    }  # fmt: skip
+    headers = {"X-Client-Id": "slow-camera-client-01"}
+    assert client.post("/api/learning/evaluate", json=body, headers=headers).json()["score"] > 80
+
+
+def test_a_lone_weak_input_is_not_a_result():
+    from app.ml.fusion.inference.pooling import Evidence
+    from app.services.fusion_service import _supported
+
+    weak = Evidence("lip", {"red": 0.5}, None, 0.5, reliable=False)
+    strong = Evidence("sign", {"red": 0.9}, None, 0.9)
+    agreeing = Evidence("sign", {"red": 0.4, "blue": 0.1}, None, 0.4, reliable=False)
+    assert not _supported("red", [weak])
+    assert _supported("red", [weak, agreeing]) and _supported("red", [strong])
+
+
 def test_history_round_trip_and_isolation(client):
     mine, other = {"X-Client-Id": "history-client-00001"}, {"X-Client-Id": "history-client-00002"}
     entry = {"modality": "sign", "text": "Hello", "confidence": 0.9}

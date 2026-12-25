@@ -169,7 +169,7 @@ def fuse(
         for word, p in output.ranking[:5]
     ]
     best = candidates[0] if candidates else None
-    recognised = best is not None and best.confidence >= ACCEPT
+    recognised = best is not None and best.confidence >= ACCEPT and _supported(best.id, evidence)
     return MultimodalResponse(
         text=best.label if recognised else None,
         confidence=best.confidence if best else 0.0,
@@ -181,6 +181,15 @@ def fuse(
         modalities=[r.view for r in readings.values()],
         processing_ms=round((time.perf_counter() - began) * 1000, 1),
     )
+
+
+def _supported(word: str, evidence: list[Evidence]) -> bool:
+    """Whether one reliable input, or two that agree, point at the winning word.
+
+    Pooling can lift a lone weak guess over the acceptance line. That is no evidence.
+    """
+    backing = [e for e in evidence if e.scores and max(e.scores, key=e.scores.get) == word]
+    return len(backing) >= 2 or any(e.reliable for e in backing)
 
 
 def _message(readings: dict[str, Reading], recognised: bool, conflict: bool) -> str:

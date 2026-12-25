@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FLAT, hasHands, LEFT_HAND, RIGHT_HAND, toFrame, trimToHands, type Point } from "@/lib/landmarks";
+import { FLAT, hasHands, LEFT_HAND, RIGHT_HAND, toFrame, signedPart, type Point } from "@/lib/landmarks";
 import { MAX_UPLOAD_MB, videoProblem } from "@/lib/validation";
 
 describe("video validation", () => {
@@ -25,10 +25,12 @@ describe("landmark trimming", () => {
   });
   it("drops idle frames around a sign and handles no hands at all", () => {
     const clip = [...Array.from({ length: 30 }, still), ...Array.from({ length: 10 }, signing), ...Array.from({ length: 30 }, still)];
-    const kept = trimToHands(clip);
-    expect(kept.filter(hasHands)).toHaveLength(10);
-    expect(kept.length).toBeLessThan(25);
-    expect(trimToHands(Array.from({ length: 12 }, still)).filter(hasHands)).toHaveLength(0);
+    const timed = (frames: number[][]) => frames.map((frame, i) => ({ frame, time: i / 25 }));
+    const kept = signedPart(timed(clip))!;
+    expect(kept.frames.filter(hasHands)).toHaveLength(10);
+    expect(kept.frames.length).toBeLessThan(25);
+    expect(kept.duration_seconds).toBeCloseTo((kept.frames.length - 1) / 25);
+    expect(signedPart(timed(Array.from({ length: 12 }, still)))).toBeNull();
   });
 });
 

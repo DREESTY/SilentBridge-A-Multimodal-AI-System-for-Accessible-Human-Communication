@@ -11,10 +11,11 @@ import { Loading, LoadError, Meter, Notice } from "@/components/ui/feedback";
 import { useCamera } from "@/hooks/use-camera";
 import { useLandmarks } from "@/hooks/use-landmarks";
 import { useResource } from "@/hooks/use-resource";
-import { trimToHands } from "@/lib/landmarks";
+import { signedPart } from "@/lib/landmarks";
 import { api } from "@/services/api";
 import type { EvaluateResponse, VocabularyItem } from "@/types/api";
 
+const SLOW = 8; // frames per second under which short signs are missed
 const COUNTDOWN = 3;
 const COMPONENTS = { position: "Hand position", handshape: "Handshape", orientation: "Orientation", movement: "Movement" };
 
@@ -55,21 +56,22 @@ export function Practice({
   });
 
   const score = useCallback(async () => {
-    const all = captured.current;
-    const frames = trimToHands(all.map((c) => c.frame));
-    if (frames.length < 8) {
-      setFailure("Your hands weren't visible for long enough. Keep them in frame and try again.");
+    const clip = signedPart(captured.current);
+    if (!clip) {
+      setFailure(
+        captured.current.length < seconds * SLOW
+          ? "This device is tracking too slowly to follow the sign. Close other apps, then try again and sign slowly."
+          : "Your hands weren't visible for long enough. Keep them in frame and try again.",
+      );
       setPhase("ready");
       return;
     }
-    const elapsed = all.at(-1)!.time - all[0]!.time;
     try {
       setResult(
         await api.evaluate({
           sign_id: sign.id,
-          frames,
+          ...clip,
           aspect_ratio: aspect.current,
-          duration_seconds: Math.max(0.1, (elapsed * frames.length) / all.length),
         }),
       );
       onScored();
@@ -77,7 +79,7 @@ export function Practice({
       setFailure(error instanceof Error ? error.message : "The attempt couldn't be scored.");
     }
     setPhase("ready");
-  }, [sign.id, onScored]);
+  }, [sign.id, onScored, seconds]);
 
   useEffect(() => {
     if (phase === "countdown") {

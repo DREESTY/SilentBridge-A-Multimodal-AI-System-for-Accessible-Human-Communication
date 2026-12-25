@@ -5,6 +5,8 @@ from typing import Annotated, Literal
 import numpy as np
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app.ml.sign.preprocessing.features import at_reference_rate
+
 NUM_POINTS = 75
 MAX_FRAMES = 900
 
@@ -22,14 +24,21 @@ class LandmarkClip(BaseModel):
         min_length=1, max_length=MAX_FRAMES
     )
     aspect_ratio: float = Field(gt=0.2, lt=5, description="Video width divided by height")
+    duration_seconds: float | None = Field(
+        default=None, gt=0, le=30, description="Length of the clip, to correct slow cameras"
+    )
 
     def points(self) -> np.ndarray:
-        return np.asarray(self.frames, dtype=np.float32).reshape(-1, NUM_POINTS, 2)
+        """Landmarks, brought to the training frame rate if the clip's length is known."""
+        points = np.asarray(self.frames, dtype=np.float32).reshape(-1, NUM_POINTS, 2)
+        if self.duration_seconds is None or len(points) < 2:
+            return points
+        return at_reference_rate(np.linspace(0, self.duration_seconds, len(points)), points)
 
 
 class SignPredictRequest(LandmarkClip):
     frames: list[Annotated[list[Coordinate], Field(min_length=150, max_length=150)]] = Field(
-        min_length=8, max_length=MAX_FRAMES
+        min_length=5, max_length=MAX_FRAMES
     )
 
 
@@ -53,6 +62,7 @@ class SignPredictResponse(BaseModel):
 
 class SignStreamRequest(LandmarkClip):
     session_id: str = Field(pattern=r"^[A-Za-z0-9_-]{8,64}$")
+    duration_seconds: None = None  # live frames carry their own times
     times: list[Annotated[float, Field(ge=0, allow_inf_nan=False)]] = Field(
         min_length=1, max_length=MAX_FRAMES, description="Capture time of each frame in seconds"
     )

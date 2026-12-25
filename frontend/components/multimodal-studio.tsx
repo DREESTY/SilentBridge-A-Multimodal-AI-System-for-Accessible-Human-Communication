@@ -16,7 +16,7 @@ import { useLandmarks } from "@/hooks/use-landmarks";
 import { useRecorder } from "@/hooks/use-recorder";
 import { useSpeech } from "@/hooks/use-speech";
 import { remember } from "@/lib/history";
-import { hasHands, trimToHands } from "@/lib/landmarks";
+import { hasHands, signedPart } from "@/lib/landmarks";
 import { MODALITY } from "@/lib/site";
 import { api, type LandmarkClip } from "@/services/api";
 import type { ModalityReading, MultimodalResponse } from "@/types/api";
@@ -43,23 +43,23 @@ export function MultimodalStudio() {
   const [failure, setFailure] = useState<string | null>(null);
   const [result, setResult] = useState<MultimodalResponse | null>(null);
 
-  const captured = useRef<number[][]>([]);
+  const captured = useRef<{ frame: number[]; time: number }[]>([]);
   const capturing = useRef(false);
   const aspect = useRef(16 / 9);
 
   const on = camera.state === "on";
-  const tracker = useLandmarks(camera.videoRef, on, (frame, _, ratio) => {
+  const tracker = useLandmarks(camera.videoRef, on, (frame, time, ratio) => {
     aspect.current = ratio;
     overlay.current?.draw(frame, ratio);
-    if (capturing.current) captured.current.push(frame);
+    if (capturing.current) captured.current.push({ frame, time });
   });
 
   const video = useRecorder("video", SECONDS, (blob) => {
     capturing.current = false;
     if (use.lip) setLip(blob);
     if (use.sign) {
-      const frames = trimToHands(captured.current);
-      if (frames.length >= 8) setSign({ frames, aspect_ratio: aspect.current });
+      const clip = signedPart(captured.current);
+      if (clip) setSign({ ...clip, aspect_ratio: aspect.current });
       else toast.warning("No hands were seen, so signing was left out. Record again to include it.");
     }
   });
