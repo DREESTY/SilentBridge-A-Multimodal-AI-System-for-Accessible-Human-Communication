@@ -38,10 +38,19 @@ them.
 ## GRID
 
 1,000 three-second videos per speaker of British English command sentences with a
-fixed grammar and 51 words, for example "place blue at F nine now". The audio track is never read. Sentences and speakers
-are kept apart between training and testing: see `split_indices` in
-[grid.py](../backend/app/ml/lipreading/datasets/grid.py). The speakers used are
-listed in the lip-reading configs.
+fixed grammar and 51 words, for example "place blue at F nine now". The models never get
+the audio track.
+
+We use speakers 1 to 5. Speaker 3 is kept out of training completely. Of the other
+four speakers' sentences, 8% go to validation and 8% to testing, and none of those is
+spoken by anyone in training. See `split_indices` in
+[grid.py](../backend/app/ml/lipreading/datasets/grid.py).
+
+**A filing error in the archive.** The transcripts that belong to the videos in `s5.zip`
+are in the folder `s6` of `alignments.zip`. File names are unique across all 34
+speakers, so we match by name. Word timings agree with the start and end of sound in a
+sample of those videos (correlations 0.69 and 0.83; speaker 4, filed correctly, gives
+0.93 and 0.75). Only this check used the audio.
 
 ## Why not iSign, LRS2 or AV-HuBERT
 

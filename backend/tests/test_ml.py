@@ -449,3 +449,30 @@ def test_streams_are_brought_to_the_training_frame_rate():
     assert out.shape == (11, 75, 2)
     np.testing.assert_allclose(out[:, 0, 0], np.linspace(1, 1.4, 11), atol=1e-5)
     assert set(np.unique(out[:, LEFT_HAND])) == {0.0, 0.5}  # never a half-visible hand
+
+
+def test_missing_lip_speakers_are_an_error(tmp_path):
+    from app.ml.lipreading.datasets.grid import GridData
+
+    words = [[2, 5, "bin"], [5, 8, "blue"]]
+    np.save(tmp_path / "s1.0.npy", np.zeros((1, 75, 40, 72), np.uint8))
+    (tmp_path / "s1.0.json").write_text(json.dumps([{"speaker": "s1", "id": "a", "words": words}]))
+    assert GridData.load(tmp_path, ["s1"]).text(0) == "bin blue"
+    with pytest.raises(FileNotFoundError, match="s5"):
+        GridData.load(tmp_path, ["s1", "s5"])
+
+
+def test_word_guidance_labels_follow_the_timings():
+    from app.ml.lipreading.architectures.models import build_lip_model
+    from app.ml.lipreading.inference.ctc import TOKENS, encode
+    from app.ml.lipreading.preprocessing.mouth import INPUT_HEIGHT, INPUT_WIDTH
+    from app.ml.lipreading.training.train import WORD_IDS, WordSupervised, spoken_words
+
+    spoken = spoken_words([[2, 5, "bin"], [5, 5, "at"]], 10)
+    assert spoken.tolist() == [0, 0, *[WORD_IDS["bin"]] * 3, WORD_IDS["at"], 0, 0, 0, 0]
+    model = WordSupervised(build_lip_model("cnn_bilstm", TOKENS, width=16, layers=1))
+    x = torch.zeros(1, 10, INPUT_HEIGHT, INPUT_WIDTH)
+    batch = (x, [encode("at")], torch.from_numpy(spoken)[None])
+    model.loss(batch, 1.0, torch.device("cpu")).backward()
+    assert model.words.weight.grad.abs().sum() > 0
+    assert not any(name.startswith("words") for name in model.net.state_dict())

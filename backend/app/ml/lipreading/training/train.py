@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from torch import nn
 from torch.nn import functional as F
 
 from app.core.config import get_settings
@@ -48,9 +49,13 @@ from app.ml.lipreading.preprocessing.mouth import (
 )
 
 log = logging.getLogger("train")
+WORD_IDS = {word: k + 1 for k, word in enumerate(sorted(LEXICON))}
 
 
-def augment(frames: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+def augment(
+    frames: np.ndarray, spoken: np.ndarray, rng: np.random.Generator
+) -> tuple[np.ndarray, np.ndarray]:
+    """A varied copy of a clip, with the word labels moved along in time."""
     top = int(rng.integers(0, HEIGHT - INPUT_HEIGHT + 1))
     left = int(rng.integers(0, WIDTH - INPUT_WIDTH + 1))
     x = to_input(frames, top, left)
@@ -59,13 +64,45 @@ def augment(frames: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     x = x * rng.uniform(0.85, 1.15) + rng.uniform(-0.15, 0.15)
     if rng.random() < 0.5:  # repeat or skip frames to vary speaking rate
         time = np.sort(rng.uniform(0, len(x) - 1, len(x))) * 0.5 + np.arange(len(x)) * 0.5
-        x = x[np.rint(time).astype(int)]
+        index = np.rint(time).astype(int)
+        x, spoken = x[index], spoken[index]
     if rng.random() < 0.5:  # hide a short span so context has to fill it in
         size = int(rng.integers(1, 7))
         at = int(rng.integers(0, len(x) - size))
         x = x.copy()
         x[at : at + size] = 0
-    return np.ascontiguousarray(x, dtype=np.float32)
+    return np.ascontiguousarray(x, dtype=np.float32), spoken
+
+
+def spoken_words(words: list, frames: int) -> np.ndarray:
+    """Which word is being said in each frame. Zero is silence."""
+    out = np.zeros(frames, dtype=np.int64)
+    for start, stop, word in words:
+        out[start : max(stop, start + 1)] = WORD_IDS[word]
+    return out
+
+
+class WordSupervised(nn.Module):
+    """Adds a per-frame word classifier used only as extra guidance in training.
+
+    CTC alone has to discover where words are, which takes many epochs on a small
+    dataset. GRID provides word timings, so this head shows it. It is thrown away
+    afterwards: the saved model is ``net``.
+    """
+
+    def __init__(self, net: nn.Module) -> None:
+        super().__init__()
+        self.net = net
+        self.words = nn.Linear(net.embedding_size, len(WORD_IDS) + 1)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+    def loss(self, batch, weight: float, device) -> torch.Tensor:
+        x, targets, spoken = batch
+        hidden = self.net.embed(x.to(device))
+        guide = F.cross_entropy(self.words(hidden).flatten(0, 1), spoken.to(device).flatten())
+        return ctc(self.net.head(hidden), targets) + weight * guide
 
 
 def batches(data: GridData, indices: np.ndarray, size: int, seed: int):
@@ -73,8 +110,12 @@ def batches(data: GridData, indices: np.ndarray, size: int, seed: int):
     order = rng.permutation(indices)
     for at in range(0, len(order) - size + 1, size):
         index = order[at : at + size]
-        x = np.stack([augment(data.clip(i), rng) for i in index])
-        yield torch.from_numpy(x), [encode(data.text(i)) for i in index]
+        rows = []
+        for i in index:
+            clip = data.clip(i)
+            rows.append(augment(clip, spoken_words(data.meta[i]["words"], len(clip)), rng))
+        x, spoken = (torch.from_numpy(np.stack(part)) for part in zip(*rows, strict=True))
+        yield x, [encode(data.text(i)) for i in index], spoken
 
 
 def ctc(logits: torch.Tensor, targets: list[list[int]]) -> torch.Tensor:
@@ -183,13 +224,14 @@ def main() -> None:
     tracker = Tracker("silentbridge-lip", cfg["name"], args.mlflow_uri)
     tracker.params({"config": cfg["name"], **cfg["model"], **hyper})
     file = args.models_dir / f"{cfg['name']}.pt"
+    guided = WordSupervised(model)
     result = fit(
-        model,
+        guided,
         lambda epoch: batches(
             data, splits["train"], hyper["batch_size"], cfg["seed"] * 100_003 + epoch
         ),
         len(splits["train"]) // hyper["batch_size"],
-        lambda net, batch: ctc(net(batch[0].to(device)), batch[1]),
+        lambda net, batch: net.loss(batch, cfg["word_guidance"], device),
         validate,
         hyper,
         file,

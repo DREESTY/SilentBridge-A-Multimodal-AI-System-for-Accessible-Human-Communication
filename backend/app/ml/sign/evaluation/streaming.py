@@ -93,7 +93,7 @@ def main() -> None:
     parser.add_argument("--settle", type=float, nargs="+", default=[StreamConfig().settle_seconds])
     parser.add_argument("--data-dir", type=Path, default=settings.data_dir)
     parser.add_argument("--models-dir", type=Path, default=settings.models_dir)
-    parser.add_argument("--save", action="store_true", help="store the last result in the registry")
+    parser.add_argument("--save", action="store_true", help="store the results in the registry")
     args = parser.parse_args()
 
     registry = ModelRegistry(args.models_dir)
@@ -104,13 +104,13 @@ def main() -> None:
     data = SignData.load(args.data_dir / "processed/include.npz")
     index = data.partition("take_disjoint", 7)[args.split]
     index = np.random.default_rng(7).permutation(index)[: args.clips]
-    result = {}
+    results = []
     for settle in args.settle:
         for fps in args.fps:
-            result = play(recognizer, data, index, StreamConfig(settle_seconds=settle), fps)
-            print(f"settle {settle}: {json.dumps(result)}", flush=True)
+            results.append(play(recognizer, data, index, StreamConfig(settle_seconds=settle), fps))
+            print(f"settle {settle}: {json.dumps(results[-1])}", flush=True)
     if args.save:
-        entry.metrics["streaming"] = result
+        entry.metrics["streaming"] = {"split": args.split, "by_fps": results}
         registry.register(entry)
 
 

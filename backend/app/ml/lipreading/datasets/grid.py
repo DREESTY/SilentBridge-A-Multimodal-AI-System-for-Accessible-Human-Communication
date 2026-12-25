@@ -113,12 +113,15 @@ def _speaker(job: tuple[str, str, str, int, int]) -> str:
     cv2.setNumThreads(1)
     raw, out = Path(raw_dir), Path(out_dir)
     crops, meta, skipped = [], [], 0
+    with zipfile.ZipFile(raw / f"{speaker}.zip") as z:
+        wanted = {Path(n).stem for n in z.namelist()}
     with zipfile.ZipFile(raw / "alignments.zip") as z:
+        # By file name, not folder: names are unique, and the published archive files
+        # the transcripts of s5's videos under s6.
         texts = {
-            Path(n).stem: z.read(n).decode()
-            for n in z.namelist()
-            if n.endswith(".align") and Path(n).parent.name == speaker and "__MACOSX" not in n
+            Path(n).stem: n for n in z.namelist() if n.endswith(".align") and "__MACOSX" not in n
         }
+        texts = {stem: z.read(n).decode() for stem, n in texts.items() if stem in wanted}
     with zipfile.ZipFile(raw / f"{speaker}.zip") as z, MouthExtractor() as extractor:
         videos = sorted(
             n for n in z.namelist() if n.lower().endswith((".mpg", ".mpeg")) and "__MACOSX" not in n
@@ -139,6 +142,8 @@ def _speaker(job: tuple[str, str, str, int, int]) -> str:
                 clip = np.concatenate([clip, np.repeat(clip[-1:], FRAMES - len(clip), 0)])
             crops.append(clip)
             meta.append({"speaker": speaker, "id": stem, "words": words})
+    if not crops:
+        raise ValueError(f"no usable videos for {speaker}; are its transcripts in the archive?")
     np.save(out / f"{speaker}.{shard}.npy", np.stack(crops))
     (out / f"{speaker}.{shard}.json").write_text(json.dumps(meta))
     return f"{speaker}.{shard}: {len(meta)} clips, {skipped} skipped"
@@ -160,8 +165,9 @@ class GridData:
             where += [(len(clips), i) for i in range(len(rows))]
             clips.append(np.load(path, mmap_mode="r"))
             meta += rows
-        if not meta:
-            raise FileNotFoundError(f"no processed GRID speakers in {folder}")
+        missing = set(speakers) - {m["speaker"] for m in meta}
+        if missing:
+            raise FileNotFoundError(f"GRID speakers not processed yet: {sorted(missing)}")
         return cls(clips, np.array(where), meta)
 
     def clip(self, i: int) -> np.ndarray:
