@@ -1,0 +1,50 @@
+# Data and model artefacts (never committed)
+data/*
+!data/README.md
+backend/models/*
+!backend/models/registry.json
+!backend/models/README.md
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.joblib
+*.task
+mlruns/
+mlflow.db
+
+# Secrets and environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.egg-info/
+*.db
+*.sqlite3
+
+# Node
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.ipynb_checkpoints/
+.claude/
