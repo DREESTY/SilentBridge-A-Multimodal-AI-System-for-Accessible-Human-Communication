@@ -5,7 +5,7 @@ seed: 7
 protocol: take_disjoint
 split_seed: 7
 frames: 32
-target_precision: 0.95
+target_precision: 0.9
 threads: 4
 model:
   kind: transformer

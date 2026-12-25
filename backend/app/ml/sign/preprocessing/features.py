@@ -134,6 +134,27 @@ def resample_pose(
     return out, mask
 
 
+def at_reference_rate(times: np.ndarray, points: np.ndarray) -> np.ndarray:
+    """Raw landmarks at 25 frames a second, from frames taken at uneven times.
+
+    Clean-up steps count frames, so a slow camera would otherwise stretch them.
+    Hands are interpolated only between two frames that both show them.
+    """
+    count = max(2, round((times[-1] - times[0]) * REFERENCE_FPS) + 1)
+    wanted = np.linspace(times[0], times[-1], count)
+    high = np.clip(np.searchsorted(times, wanted), 1, len(times) - 1)
+    low = high - 1
+    weight = (wanted - times[low]) / np.maximum(times[high] - times[low], 1e-9)
+    nearest = np.where(weight < 0.5, low, high)
+    blend = weight[:, None, None].astype(np.float32)
+    out = points[low] * (1 - blend) + points[high] * blend
+    for part in (slice(0, 33), LEFT_HAND, RIGHT_HAND):
+        seen = np.any(points[:, part], axis=(1, 2))
+        single = ~(seen[low] & seen[high])
+        out[single, part] = points[nearest[single], part]
+    return out
+
+
 def active_span(present: np.ndarray, pad: int = 2) -> slice:
     """The part of a clip where at least one hand is tracked."""
     index = np.flatnonzero(present.any(1))

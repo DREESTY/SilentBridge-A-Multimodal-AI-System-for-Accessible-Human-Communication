@@ -31,6 +31,7 @@ export function Translator() {
   const [autoSpeak, setAutoSpeak] = useState(false);
   const [words, setWords] = useState("");
   const [reading, setReading] = useState<StreamResponse | null>(null);
+  const [suggestions, setSuggestions] = useState<StreamResponse["live"]>([]);
   const [failure, setFailure] = useState<string | null>(null);
 
   const waiting = useRef<{ frame: number[]; time: number }[]>([]);
@@ -50,16 +51,23 @@ export function Translator() {
   }, [showPoints, camera]);
 
   const speak = speech.speak;
-  const accept = useCallback(
-    (update: StreamResponse) => {
-      setReading(update);
-      const sign = update.committed;
-      if (!sign) return;
+  const add = useCallback(
+    (sign: StreamResponse["live"][number], model: string) => {
+      setSuggestions([]);
       setWords((text) => (text.trim() ? `${text.trimEnd()} ${sign.label.toLowerCase()}` : sign.label));
-      void remember({ modality: "sign", text: sign.label, confidence: sign.confidence, model: update.model });
+      void remember({ modality: "sign", text: sign.label, confidence: sign.confidence, model });
       if (autoSpeak) void speak(sign.label);
     },
     [autoSpeak, speak],
+  );
+  const accept = useCallback(
+    (update: StreamResponse) => {
+      setReading(update);
+      if (update.committed) add(update.committed, update.model);
+      // Kept until the next sign, so there is time to pick one.
+      else if (update.state === "uncertain") setSuggestions(update.live);
+    },
+    [add],
   );
 
   useEffect(() => {
@@ -96,6 +104,7 @@ export function Translator() {
       stopped = true;
       clearTimeout(timer);
       setReading(null);
+      setSuggestions([]);
       setFailure(null);
     };
   }, [camera]);
@@ -175,6 +184,19 @@ export function Translator() {
               placeholder="Recognised signs appear here. You can edit them."
               className="w-full resize-y rounded-xl border border-line bg-bg p-3 text-2xl leading-snug font-semibold placeholder:text-base placeholder:font-normal placeholder:text-muted"
             />
+            {suggestions.length > 0 && (
+              <div role="group" aria-label="Suggestions" className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="font-semibold">Not sure. Was it one of these?</span>
+                {suggestions.map((sign) => (
+                  <Button key={sign.id} variant="outline" onClick={() => add(sign, reading?.model ?? "")}>
+                    {sign.label}
+                  </Button>
+                ))}
+                <Button variant="ghost" onClick={() => setSuggestions([])}>
+                  None
+                </Button>
+              </div>
+            )}
             <div className="mt-3 flex flex-wrap gap-2">
               <SpeakButton speech={speech} text={words} />
               <Button

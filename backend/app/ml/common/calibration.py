@@ -21,7 +21,7 @@ def fit_temperature(logits: np.ndarray, labels: np.ndarray) -> float:
 
 
 def pick_threshold(
-    probs: np.ndarray, labels: np.ndarray, target_precision: float = 0.95
+    probs: np.ndarray, labels: np.ndarray, target_precision: float = 0.9
 ) -> tuple[float, float, float]:
     """Lowest confidence whose accepted predictions reach the target precision.
 

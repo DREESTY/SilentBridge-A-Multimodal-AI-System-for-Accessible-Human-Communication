@@ -16,6 +16,7 @@ from app.ml.sign.architectures.models import build_sign_model
 from app.ml.sign.preprocessing.features import (
     LEFT_SHOULDER,
     UnusableLandmarks,
+    at_reference_rate,
     clip_to_features,
     hands_raised,
 )
@@ -73,6 +74,7 @@ class StreamConfig:
     stride_seconds: float = 0.2  # time between model runs
     smoothing: float = 0.5  # weight of the newest prediction
     stable_runs: int = 5  # agreeing runs that commit while hands stay up
+    settle_seconds: float = 2.5  # no early commit before this, for compound signs
     repeat_seconds: float = 1.5  # suppress the same sign committed twice
 
 
@@ -88,7 +90,8 @@ class StreamDecoder:
 
     Hand visibility opens and closes a segment. Inside one, the model runs on a
     sliding window and its probabilities are smoothed. A sign is committed when
-    the hands drop, or earlier if several consecutive runs agree. Anything below
+    the hands drop, using the whole movement, or during long signing if several
+    consecutive runs agree. Anything below
     the calibrated threshold is reported as uncertain, never as a word.
     """
 
@@ -135,8 +138,7 @@ class StreamDecoder:
         if time - self.last_active >= cfg.end_seconds:
             update = StreamUpdate("waiting")
             if active_for >= cfg.min_seconds and (found := self._run(aspect)) is not None:
-                probs = found if self.smoothed is None else 0.6 * found + 0.4 * self.smoothed
-                update = self._decide(probs, time)
+                update = self._decide(found, time)
             self._clear()
             return update
 
@@ -154,7 +156,8 @@ class StreamDecoder:
         best = int(self.smoothed.argmax())
         agreeing = self.streak[1] + 1 if self.streak[0] == best else 1
         self.streak = (best, agreeing)
-        if agreeing >= cfg.stable_runs and self.smoothed[best] >= self.recognizer.threshold:
+        settled = agreeing >= cfg.stable_runs and active_for >= cfg.settle_seconds
+        if settled and self.smoothed[best] >= self.recognizer.threshold:
             update = self._decide(self.smoothed, time)
             self._clear()
             return update
@@ -166,11 +169,8 @@ class StreamDecoder:
     def _run(self, aspect: float) -> np.ndarray | None:
         times = np.array([t for t, _ in self.frames])
         stack = np.stack([f for _, f in self.frames])
-        # Pick frames evenly in time so an uneven camera rate does not warp the motion.
-        even = np.linspace(times[0], times[-1], len(times))
-        index = np.abs(times[None] - even[:, None]).argmin(1)
         try:
-            return self.recognizer.predict(stack[index], aspect).probs
+            return self.recognizer.predict(at_reference_rate(times, stack), aspect).probs
         except UnusableLandmarks:
             return None
 

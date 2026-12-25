@@ -436,3 +436,16 @@ def test_published_checkpoints_must_match_the_registry(tmp_path, monkeypatch):
     assert sorted(p.name for p in tmp_path.iterdir()) == ["a.pt", "registry.json"]
     with pytest.raises(SystemExit):
         fetch_checkpoints.install("http://host/m", tmp_path)
+
+
+def test_streams_are_brought_to_the_training_frame_rate():
+    from app.ml.sign.preprocessing.features import LEFT_HAND, at_reference_rate
+
+    times = np.array([0.0, 0.1, 0.25, 0.4])
+    points = np.zeros((4, 75, 2), np.float32)
+    points[:, :33, 0] = (1 + times)[:, None]
+    points[2:, LEFT_HAND] = 0.5  # the hand appears between the second and third frame
+    out = at_reference_rate(times, points)
+    assert out.shape == (11, 75, 2)
+    np.testing.assert_allclose(out[:, 0, 0], np.linspace(1, 1.4, 11), atol=1e-5)
+    assert set(np.unique(out[:, LEFT_HAND])) == {0.0, 0.5}  # never a half-visible hand

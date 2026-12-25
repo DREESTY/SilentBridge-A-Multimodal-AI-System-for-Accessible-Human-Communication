@@ -17,3 +17,6 @@ URL.createObjectURL ??= () => "blob:test";
 URL.revokeObjectURL ??= () => undefined;
 HTMLMediaElement.prototype.play = () => Promise.resolve();
 HTMLMediaElement.prototype.pause = () => undefined;
+
+// jsdom has no canvas; the overlay simply draws nothing in tests.
+HTMLCanvasElement.prototype.getContext = () => null;
