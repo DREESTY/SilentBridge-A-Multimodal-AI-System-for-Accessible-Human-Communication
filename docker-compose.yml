@@ -1,0 +1,45 @@
+# docker compose up --build
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: silentbridge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+      POSTGRES_DB: silentbridge
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U silentbridge"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    build: ./backend
+    environment:
+      SILENTBRIDGE_DATABASE_URL: postgresql://silentbridge:${POSTGRES_PASSWORD:-local-development-only}@db:5432/silentbridge
+      SILENTBRIDGE_CORS_ORIGINS: ${SILENTBRIDGE_CORS_ORIGINS:-http://localhost:3000}
+      SILENTBRIDGE_WHISPER_MODEL: ${SILENTBRIDGE_WHISPER_MODEL:-base}
+      SILENTBRIDGE_CHECKPOINTS_URL: ${SILENTBRIDGE_CHECKPOINTS_URL:-}
+    volumes:
+      # Checkpoints trained or downloaded on this machine.
+      - ./backend/models:/srv/models
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  database:

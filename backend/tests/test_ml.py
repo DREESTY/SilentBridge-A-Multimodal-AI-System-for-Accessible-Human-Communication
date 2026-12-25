@@ -1,5 +1,7 @@
+import hashlib
 import json
 import pickle
+from dataclasses import asdict
 
 import numpy as np
 import pytest
@@ -391,3 +393,34 @@ def test_left_handed_signing_is_accepted():
     reference = prepare(signing_clip(seed=1), 1.0)
     result = evaluate(F.mirror(*reference), reference, TOLERANCE, 1.0, 1.0)
     assert result.mirrored and result.score > 90
+
+
+def test_published_checkpoints_must_match_the_registry(tmp_path, monkeypatch):
+    import io
+
+    from app.ml.common import fetch_checkpoints
+
+    good, bad = b"weights", b"tampered"
+    models = [
+        ModelEntry(
+            name=name,
+            version="1",
+            task="sign",
+            architecture="",
+            dataset="",
+            trained_at="",
+            checkpoint=f"{name}.pt",
+            sha256=hashlib.sha256(good).hexdigest(),
+            serving=True,
+        )
+        for name in ("a", "b")
+    ]
+    (tmp_path / "registry.json").write_text(json.dumps({"models": [asdict(m) for m in models]}))
+    served = {"https://host/m/a.pt": good, "https://host/m/b.pt": bad}
+    monkeypatch.setattr(
+        fetch_checkpoints.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(served[url])
+    )
+    assert fetch_checkpoints.install("https://host/m/", tmp_path) == ["b"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a.pt", "registry.json"]
+    with pytest.raises(SystemExit):
+        fetch_checkpoints.install("http://host/m", tmp_path)

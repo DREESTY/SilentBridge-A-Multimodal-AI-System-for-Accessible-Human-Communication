@@ -1,0 +1,9 @@
+**/__pycache__
+.env
+.env.*
+.pytest_cache
+.ruff_cache
+*.db
+models/*
+!models/registry.json
+!models/README.md

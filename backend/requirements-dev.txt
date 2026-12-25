@@ -1,0 +1,9 @@
+# Adds training, evaluation, notebooks and tests.
+-r requirements.txt
+httpx==0.29.0
+matplotlib==3.11.2
+mlflow-skinny==3.19.0
+pandas==3.0.6
+pytest==9.2.0
+ruff==0.17.8
+jupyterlab
