@@ -94,6 +94,8 @@ const NAMES: Record<string, string> = {
   "sign-transformer": "Transformer",
   "lip-cnn-bilstm": "CNN + BiLSTM",
   "lip-conv3d-transformer": "3D CNN + Transformer",
+  "lip-cnn-bilstm-words": "CNN + BiLSTM, fine-tuned",
+  "lip-conv3d-transformer-words": "3D CNN + Transformer, fine-tuned",
   "fusion-shared-words": "Shared-word fusion",
 };
 const shortName = (name: string) => NAMES[name.replace(/-official$/, "")] ?? name;

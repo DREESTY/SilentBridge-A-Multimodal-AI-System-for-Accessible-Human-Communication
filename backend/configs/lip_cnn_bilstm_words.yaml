@@ -1,0 +1,24 @@
+name: lip-cnn-bilstm-words
+start_from: lip-cnn-bilstm  # fine-tunes that model so it can also read single words
+version: 1.0.0
+architecture: Per-frame 2D CNN, 2-layer BiLSTM, character CTC, fine-tuned on short excerpts
+seed: 7
+split_seed: 7
+threads: 4
+speakers: [s1, s2, s4, s5]
+unseen_speakers: [s3]
+word_guidance: 1.0  # weight of the per-frame word loss, training only
+excerpts: 0.35  # share of training clips cut down to one to three words
+model:
+  kind: cnn_bilstm
+  width: 192
+  layers: 2
+  dropout: 0.3
+training:
+  epochs: 8
+  batch_size: 16
+  lr: 0.0004
+  weight_decay: 0.01
+  warmup_fraction: 0.05
+  patience: 6
+  grad_clip: 2.0

@@ -19,7 +19,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from app.core.config import get_settings
-from app.ml.common.checkpoint_manager import save_checkpoint
+from app.ml.common.checkpoint_manager import load_checkpoint, save_checkpoint
 from app.ml.common.metrics import (
     bootstrap_ci,
     char_error_rate,
@@ -254,16 +254,25 @@ def main() -> None:
 
     options = {k: v for k, v in cfg["model"].items() if k != "kind"}
     model = build_lip_model(cfg["model"]["kind"], TOKENS, **options)
+    if cfg.get("start_from"):
+        first = load_checkpoint(args.models_dir / f"{cfg['start_from']}.pt")
+        if first["speakers"] != cfg["speakers"] or first["split_seed"] != cfg["split_seed"]:
+            raise SystemExit("The starting model was trained on a different split.")
+        model.load_state_dict(first["state"])
     val_refs = [data.text(i) for i in splits["val"]]
 
     def validate(net) -> dict:
         rows, loss = run(net, data, splits["val"], device)
         text = [greedy_decode(r) for r in rows]
-        return {
+        scores = {
             "val_loss": loss,
             "val_wer": word_error_rate(val_refs, text),
             "val_cer": char_error_rate(val_refs, text),
         }
+        if cfg["excerpts"]:
+            alone = single_word_accuracy(net, data, splits["val"], device)
+            scores["val_error"] = (scores["val_wer"] + 1 - alone) / 2
+        return scores
 
     tracker = Tracker("silentbridge-lip", cfg["name"], args.mlflow_uri)
     tracker.params({"config": cfg["name"], **cfg["model"], **hyper})
@@ -283,7 +292,7 @@ def main() -> None:
         validate,
         hyper,
         file,
-        monitor="val_cer",
+        monitor="val_error" if cfg["excerpts"] else "val_cer",
         mode="min",
         device=device,
         resume=args.resume,

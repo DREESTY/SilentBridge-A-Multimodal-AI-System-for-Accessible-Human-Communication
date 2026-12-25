@@ -18,7 +18,9 @@ from app.ml.common.model_registry import ModelEntry, ModelRegistry
 def score(entry: ModelEntry) -> float:
     if entry.task == "sign":
         return entry.metrics["validation"]["macro_f1"]
-    return -entry.metrics["val"]["wer"]
+    # People may say a sentence or a single word, so both errors count equally.
+    val = entry.metrics["val"]
+    return -(val["wer"] + 1 - val["single_word_accuracy"]) / 2
 
 
 def promote(registry: ModelRegistry, task: str) -> str:

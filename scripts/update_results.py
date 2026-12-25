@@ -47,6 +47,8 @@ def title(model: dict) -> str:
         "random-forest": "Random forest",
         "cnn-bilstm": "CNN + BiLSTM",
         "conv3d-transformer": "3D CNN + Transformer",
+        "cnn-bilstm-words": "CNN + BiLSTM, fine-tuned",
+        "conv3d-transformer-words": "3D CNN + Transformer, fine-tuned",
     }
     return names.get(name, name) + (" (served)" if model["serving"] else "")
 
@@ -135,10 +137,11 @@ def lip(models: list[dict]) -> str:
                     f"{pct(t['wer'])} ({span(t['wer_ci95'])})",
                     pct(t["cer"]),
                 ]
-                + [pct(t["sentence_accuracy"]), f"{t['loss']:.2f}", str(t["samples"])]
+                + [pct(t["sentence_accuracy"]), pct(t.get("single_word_accuracy"))]
+                + [f"{t['loss']:.2f}", str(t["samples"])]
             )
     head = "Model|Speakers|Word error rate (95% interval)|Character error rate"
-    head += "|Sentences fully right|Loss|Clips"
+    head += "|Sentences fully right|Single words right|Loss|Clips"
     return table(head.split("|"), rows) if rows else PENDING
 
 
