@@ -63,7 +63,9 @@ def fetch_range(url: str, start: int, end: int, part: Path, attempts: int = 12) 
             )
             with urllib.request.urlopen(req, timeout=60) as resp:
                 if resp.status != 206:
-                    raise OSError(f"server ignored the range request (HTTP {resp.status})")
+                    raise OSError(
+                        f"server ignored the range request (HTTP {resp.status})"
+                    )
                 data = resp.read()
             if len(data) != expected:
                 raise OSError(f"short read: {len(data)} of {expected} bytes")
@@ -78,7 +80,7 @@ def fetch_range(url: str, start: int, end: int, part: Path, attempts: int = 12) 
 
 
 def md5sum(path: Path) -> str:
-    digest = hashlib.md5()  # noqa: S324 - Zenodo publishes MD5 checksums
+    digest = hashlib.md5()  # Zenodo publishes MD5 checksums
     with path.open("rb") as handle:
         while block := handle.read(1 << 20):
             digest.update(block)
@@ -140,7 +142,9 @@ def main() -> int:
     parser.add_argument("--speakers", nargs="+", type=int, help="GRID speaker numbers")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument(
-        "--data-dir", type=Path, default=Path(os.getenv("SILENTBRIDGE_DATA_DIR", "data"))
+        "--data-dir",
+        type=Path,
+        default=Path(os.getenv("SILENTBRIDGE_DATA_DIR", "data")),
     )
     args = parser.parse_args()
 
@@ -167,7 +171,10 @@ def main() -> int:
     dest_dir.mkdir(parents=True, exist_ok=True)
     needed = sum(available[n]["size"] for n in wanted if not (dest_dir / n).exists())
     free = shutil.disk_usage(dest_dir).free
-    print(f"need {needed / 1e9:.2f} GB (doubled while joining), {free / 1e9:.1f} GB free", flush=True)
+    print(
+        f"need {needed / 1e9:.2f} GB (doubled while joining), {free / 1e9:.1f} GB free",
+        flush=True,
+    )
     if free < needed * 2 + 2e9:
         print("Not enough free disk space.", file=sys.stderr)
         return 1

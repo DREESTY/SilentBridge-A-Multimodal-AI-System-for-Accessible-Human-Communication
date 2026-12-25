@@ -133,23 +133,25 @@ function SignInsights({ models, table }: { models: ModelReport[]; table?: Compar
   if (models.length === 0) return <Untrained what="Sign recognition" />;
   const strict = models.filter((m) => m.dataset.includes("take-disjoint"));
   const official = models.filter((m) => !m.dataset.includes("take-disjoint"));
-  const bars = (list: ModelReport[]) =>
+  const bars = (list: ModelReport[], view = "test") =>
     list.map((m) => {
-      const test = m.metrics.test as { accuracy: number; accuracy_ci95?: [number, number] };
+      const test = (m.metrics[view] ?? m.metrics.test) as { accuracy: number; accuracy_ci95?: [number, number] };
       return { label: shortName(m.name), value: test.accuracy, low: test.accuracy_ci95?.[0], high: test.accuracy_ci95?.[1], color: "var(--sign)", note: m.serving ? "in use" : undefined };
     });
   return (
     <>
       <Card>
-        <CardTitle>Two ways to test, two different answers</CardTitle>
+        <CardTitle>How often the first guess is right</CardTitle>
         <p className="mb-6 max-w-3xl text-muted">
           INCLUDE&apos;s published test list shares recording sessions with its training list: 92% of test clips have a
-          near-identical take in training. The take-disjoint split removes that overlap, so it is the better guide to how
-          the app performs for someone new. Lines show 95% intervals.
+          near-identical take in training. The take-disjoint split removes that overlap. “Webcam view” also crops the
+          picture to head and chest, as a laptop camera would, so it is the best guide to real use. Lines show 95%
+          intervals.
         </p>
-        <div className="grid gap-8 md:grid-cols-2">
-          {strict.length > 0 && <Bars title="Take-disjoint split (no overlap)" bars={bars(strict)} format={(v) => percent(v, 1)} />}
-          {official.length > 0 && <Bars title="Published split (overlapping takes)" bars={bars(official)} format={(v) => percent(v, 1)} />}
+        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+          {strict.length > 0 && <Bars title="No overlap, webcam view" bars={bars(strict, "webcam")} format={(v) => percent(v, 1)} />}
+          {strict.length > 0 && <Bars title="No overlap, as filmed" bars={bars(strict)} format={(v) => percent(v, 1)} />}
+          {official.length > 0 && <Bars title="Published split, as filmed" bars={bars(official)} format={(v) => percent(v, 1)} />}
         </div>
       </Card>
       <ResultTable table={table} />
@@ -202,9 +204,38 @@ function LipInsights({ models, table }: { models: ModelReport[]; table?: Compari
           <Bars title="Character error rate, new speakers" bars={bars("test_unseen", "cer")} format={(v) => percent(v, 1)} />
         </div>
       </Card>
+      <VideoConditions model={models.find((m) => m.serving) ?? models[0]!} />
       <ResultTable table={table} />
       <Curves models={models} metric="val_wer" label="validation word error rate" invert />
     </>
+  );
+}
+
+const VIDEO: Record<string, string> = {
+  clean: "Original video",
+  low_frame_rate: "Half the frame rate",
+  unsteady: "Unsteady picture",
+  blurred: "Out of focus",
+  dark: "Dark room",
+  far_away: "Far from the camera",
+};
+
+function VideoConditions({ model }: { model: ModelReport }) {
+  const conditions = model.metrics.conditions as Record<string, Record<string, number>> | undefined;
+  if (!conditions) return null;
+  const bars = (speakers: string) =>
+    Object.entries(VIDEO).map(([key, label]) => ({ label, value: conditions[speakers]![key]!, color: "var(--lip)" }));
+  return (
+    <Card>
+      <CardTitle>When the video is poor</CardTitle>
+      <p className="mb-6 max-w-3xl text-muted">
+        Word error rate of the model in use on 200 test videos per chart, after degrading them artificially.
+      </p>
+      <div className="grid gap-8 md:grid-cols-2">
+        <Bars title="Known speakers" bars={bars("test_seen")} format={(v) => percent(v, 1)} />
+        <Bars title="New speakers" bars={bars("test_unseen")} format={(v) => percent(v, 1)} />
+      </div>
+    </Card>
   );
 }
 

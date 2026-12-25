@@ -329,6 +329,18 @@ def test_lip_splits_share_no_sentence_or_speaker(tmp_path):
     assert not texts["train"] & (texts["val"] | texts["test_seen"])
     assert {data.meta[i]["speaker"] for i in parts["test_unseen"]} == {"s9"}
     assert "s9" not in {data.meta[i]["speaker"] for i in parts["train"]}
+    assert {data.meta[i]["speaker"] for i in parts["calibration"]} == {"s9"}
+    assert sorted(i for v in parts.values() for i in v) == list(range(150))
+
+
+def test_poor_video_conditions_keep_the_clip_shape():
+    from app.ml.lipreading.evaluation.conditions import CONDITIONS
+
+    clip = np.random.default_rng(0).integers(0, 255, (10, HEIGHT, WIDTH), np.uint8)
+    for name, change in CONDITIONS.items():
+        out = change(clip, np.random.default_rng(1))
+        assert out.shape == clip.shape and out.dtype == np.uint8, name
+        assert name == "clean" or not np.array_equal(out, clip), name
 
 
 # --- fusion ---------------------------------------------------------------------------------

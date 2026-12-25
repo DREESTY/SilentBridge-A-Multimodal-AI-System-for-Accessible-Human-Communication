@@ -39,7 +39,7 @@ const STEPS = [
 ];
 
 const TECHNOLOGY = [
-  ["Sign recognition", "PyTorch BiLSTM and Transformer encoders on MediaPipe Holistic landmarks, trained on INCLUDE"],
+  ["Sign recognition", "PyTorch BiLSTM and Transformer encoders on MediaPipe landmarks, trained on INCLUDE"],
   ["Lip reading", "CNN–BiLSTM and 3D-CNN–Transformer networks with character CTC, trained on GRID video"],
   ["Fusion", "Confidence-weighted pooling compared with learned feature and attention fusion"],
   ["Speech", "Whisper for speech to text, your browser’s own voices for text to speech"],

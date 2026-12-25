@@ -19,4 +19,6 @@ if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in MODULES:
         raise SystemExit(__doc__)
     command = [sys.executable, "-m", MODULES[sys.argv[1]], *sys.argv[2:]]
-    sys.exit(subprocess.call(command, cwd=Path(__file__).resolve().parents[1] / "backend"))
+    sys.exit(
+        subprocess.call(command, cwd=Path(__file__).resolve().parents[1] / "backend")
+    )

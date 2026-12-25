@@ -13,7 +13,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Meter, Notice } from "@/components/ui/feedback";
 import { Switch } from "@/components/ui/switch";
 import { useCamera } from "@/hooks/use-camera";
-import { useHolistic } from "@/hooks/use-holistic";
+import { useLandmarks } from "@/hooks/use-landmarks";
 import { useSpeech } from "@/hooks/use-speech";
 import { remember } from "@/lib/history";
 import { percent } from "@/lib/utils";
@@ -38,7 +38,7 @@ export function Translator() {
   const session = useRef("");
 
   const camera = state === "on";
-  const tracker = useHolistic(videoRef, camera, (frame, time, ratio) => {
+  const tracker = useLandmarks(videoRef, camera, (frame, time, ratio) => {
     aspect.current = ratio;
     waiting.current.push({ frame, time });
     if (waiting.current.length > MAX_WAITING) waiting.current.shift();

@@ -4,8 +4,8 @@ architecture: 3D convolutional stem, 2D CNN, 3-layer Transformer, character CTC
 seed: 7
 split_seed: 7
 threads: 4
-speakers: [s1, s2, s3, s4, s5]
-unseen_speakers: [s6, s7]
+speakers: [s1, s2, s4, s5]
+unseen_speakers: [s3]
 model:
   kind: conv3d_transformer
   width: 192

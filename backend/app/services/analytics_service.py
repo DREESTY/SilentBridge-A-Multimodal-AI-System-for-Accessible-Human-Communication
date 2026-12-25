@@ -67,7 +67,7 @@ def comparison() -> ComparisonResponse:
         rows = []
         for entry in get_registry().for_task(task):
             for split, values in entry.metrics.items():
-                if not split.startswith("test"):
+                if not (split.startswith("test") or split == "webcam"):
                     continue
                 protocol = {
                     "test_seen": "Known speakers, new sentences",
@@ -75,6 +75,8 @@ def comparison() -> ComparisonResponse:
                 }.get(split) or (
                     "Take-disjoint" if "take-disjoint" in entry.dataset else "Official split"
                 )
+                if split == "webcam":
+                    protocol += ", webcam view"
                 rows.append(
                     ComparisonRow(
                         name=entry.name,

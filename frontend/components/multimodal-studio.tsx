@@ -12,7 +12,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Badge, Meter, Notice } from "@/components/ui/feedback";
 import { Switch } from "@/components/ui/switch";
 import { useCamera } from "@/hooks/use-camera";
-import { useHolistic } from "@/hooks/use-holistic";
+import { useLandmarks } from "@/hooks/use-landmarks";
 import { useRecorder } from "@/hooks/use-recorder";
 import { useSpeech } from "@/hooks/use-speech";
 import { remember } from "@/lib/history";
@@ -48,7 +48,7 @@ export function MultimodalStudio() {
   const aspect = useRef(16 / 9);
 
   const on = camera.state === "on";
-  const tracker = useHolistic(camera.videoRef, on, (frame, _, ratio) => {
+  const tracker = useLandmarks(camera.videoRef, on, (frame, _, ratio) => {
     aspect.current = ratio;
     overlay.current?.draw(frame, ratio);
     if (capturing.current) captured.current.push(frame);

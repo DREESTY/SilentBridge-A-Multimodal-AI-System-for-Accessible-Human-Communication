@@ -6,7 +6,7 @@ PostgreSQL database for saved text and practice scores.
 ```mermaid
 flowchart LR
   subgraph browser[Browser]
-    cam[Camera] --> mp[MediaPipe Holistic]
+    cam[Camera] --> mp[MediaPipe body and hand trackers]
     cam --> rec[Silent video recorder]
     mic[Microphone] --> chunks[5 s recordings]
     mp -->|75 points per frame| ui[Next.js pages]
@@ -27,7 +27,10 @@ flowchart LR
 
 ## The three paths
 
-**Signing.** MediaPipe runs in the browser, so camera pictures stay on the device.
+**Signing.** MediaPipe runs in the browser, in two workers so the page stays responsive,
+and camera pictures stay on the device. A hand counts only where the body model sees a
+wrist. Tracking runs on the CPU: on the Iris Xe laptop used for development, the GPU
+path spent about 30 seconds compiling before its first frame.
 Each frame becomes 75 points (33 body, 21 per hand). The page sends batches about
 five times a second to `POST /api/sign/stream`. `StreamDecoder`
 ([recognizer.py](../backend/app/ml/sign/inference/recognizer.py)) opens a segment

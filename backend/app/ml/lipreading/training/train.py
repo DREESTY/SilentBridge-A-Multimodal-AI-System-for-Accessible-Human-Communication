@@ -30,6 +30,7 @@ from app.ml.common.model_registry import ModelEntry, ModelRegistry, sha256_file
 from app.ml.common.training import Tracker, fit, load_config, pick_device, seed_everything
 from app.ml.lipreading.architectures.models import build_lip_model
 from app.ml.lipreading.datasets.grid import LEXICON, GridData, split_indices
+from app.ml.lipreading.evaluation.conditions import CONDITIONS
 from app.ml.lipreading.inference.ctc import (
     BLANK,
     TOKENS,
@@ -88,12 +89,16 @@ def ctc(logits: torch.Tensor, targets: list[list[int]]) -> torch.Tensor:
     )
 
 
-def run(model, data: GridData, indices: np.ndarray, device) -> tuple[list[np.ndarray], float]:
+def run(
+    model, data: GridData, indices: np.ndarray, device, condition: str = "clean"
+) -> tuple[list[np.ndarray], float]:
     rows, losses = [], []
+    change, rng = CONDITIONS[condition], np.random.default_rng(7)
     with torch.inference_mode():
         for at in range(0, len(indices), 32):
             index = indices[at : at + 32]
-            x = torch.from_numpy(np.stack([to_input(data.clip(i)) for i in index])).to(device)
+            x = torch.from_numpy(np.stack([to_input(change(data.clip(i), rng)) for i in index]))
+            x = x.to(device)
             logits = model(x).float()
             losses.append(ctc(logits, [encode(data.text(i)) for i in index]).item() * len(index))
             rows += list(logits.log_softmax(-1).cpu().numpy())
@@ -195,8 +200,9 @@ def main() -> None:
         tracker=tracker,
     )
 
-    val_rows, _ = run(model, data, splits["val"], device)
-    calibration = fit_calibration(val_rows, val_refs)
+    # Every user is a new speaker, so confidence is calibrated on one.
+    held = splits["calibration"]
+    calibration = fit_calibration(run(model, data, held, device)[0], [data.text(i) for i in held])
     metrics = {}
     for split in ("val", "test_seen", "test_unseen"):
         index = splits[split]
@@ -205,12 +211,26 @@ def main() -> None:
             rows, [data.text(i) for i in index], [data.meta[i]["speaker"] for i in index]
         ) | {"loss": loss}
         log.info("%s: %s", split, metrics[split])
+    metrics["conditions"] = {}
+    for speakers_kind in ("test_seen", "test_unseen"):
+        index = splits[speakers_kind][:200]
+        refs = [data.text(i) for i in index]
+        metrics["conditions"][speakers_kind] = {
+            name: word_error_rate(
+                refs,
+                [beam_decode(r, lexicon=LEXICON) for r in run(model, data, index, device, name)[0]],
+            )
+            for name in CONDITIONS
+        }
+    log.info("conditions: %s", metrics["conditions"])
     model.cpu()
     torch.set_num_threads(1)
     one = torch.from_numpy(to_input(data.clip(splits["val"][0])))[None]
     with torch.inference_mode():
         metrics["test_seen"] |= measure_latency(lambda: model(one), 15, 3)
-    tracker.metrics({f"{s}_{k}": v for s, m in metrics.items() for k, v in m.items()})
+    tracker.metrics(
+        {f"{s}_{k}": v for s, m in metrics.items() if s != "conditions" for k, v in m.items()}
+    )
     tracker.close()
 
     save_checkpoint(

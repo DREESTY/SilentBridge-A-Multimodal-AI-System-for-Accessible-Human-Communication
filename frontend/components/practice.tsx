@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Loading, LoadError, Meter, Notice } from "@/components/ui/feedback";
 import { useCamera } from "@/hooks/use-camera";
-import { useHolistic } from "@/hooks/use-holistic";
+import { useLandmarks } from "@/hooks/use-landmarks";
 import { useResource } from "@/hooks/use-resource";
 import { trimToHands } from "@/lib/landmarks";
 import { api } from "@/services/api";
@@ -48,7 +48,7 @@ export function Practice({
   const seconds = Math.min(8, Math.max(3, sign.duration_seconds + 2));
 
   const on = camera.state === "on";
-  const tracker = useHolistic(camera.videoRef, on, (frame, time, ratio) => {
+  const tracker = useLandmarks(camera.videoRef, on, (frame, time, ratio) => {
     aspect.current = ratio;
     overlay.current?.draw(frame, ratio);
     if (capturing.current) captured.current.push({ frame, time });

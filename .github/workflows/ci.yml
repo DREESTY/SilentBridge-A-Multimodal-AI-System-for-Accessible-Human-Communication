@@ -83,6 +83,6 @@ jobs:
           grep -q '"ok"' health.json
           curl --fail --silent http://localhost:8000/api/learning/vocabulary | head -c 300
           curl --fail --silent http://localhost:3000/ | grep -q "Communication Without Barriers"
-          curl --fail --silent --output /dev/null http://localhost:3000/mediapipe/holistic_landmarker.task
+          curl --fail --silent --output /dev/null http://localhost:3000/mediapipe/hand_landmarker.task
       - if: failure()
         run: docker compose logs

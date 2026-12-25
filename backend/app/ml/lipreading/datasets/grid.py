@@ -173,9 +173,11 @@ class GridData:
 
 
 def split_indices(data: GridData, unseen: list[str], seed: int = 7) -> dict[str, np.ndarray]:
-    """Held-out speakers form ``test_unseen``. For the rest, *sentences* are split,
+    """Split by speaker first, then by sentence.
 
-    so no sentence in validation or ``test_seen`` occurs in training for any speaker.
+    Held-out speakers form ``test_unseen``, apart from a sixth of their clips used
+    only to calibrate confidence. For the rest, *sentences* are split, so none in
+    validation or ``test_seen`` occurs in training for any speaker.
     """
     seen_texts = sorted(
         {data.text(i) for i, m in enumerate(data.meta) if m["speaker"] not in unseen}
@@ -184,9 +186,13 @@ def split_indices(data: GridData, unseen: list[str], seed: int = 7) -> dict[str,
     held = int(len(order) * 0.08)
     role = {seen_texts[k]: "val" for k in order[:held]}
     role |= {seen_texts[k]: "test_seen" for k in order[held : 2 * held]}
-    groups: dict[str, list[int]] = {"train": [], "val": [], "test_seen": [], "test_unseen": []}
+    names = ("train", "val", "test_seen", "test_unseen", "calibration")
+    groups: dict[str, list[int]] = {name: [] for name in names}
     for i, m in enumerate(data.meta):
-        key = "test_unseen" if m["speaker"] in unseen else role.get(data.text(i), "train")
+        if m["speaker"] in unseen:
+            key = "calibration" if i % 6 == 0 else "test_unseen"
+        else:
+            key = role.get(data.text(i), "train")
         groups[key].append(i)
     return {k: np.array(v, dtype=int) for k, v in groups.items()}
 

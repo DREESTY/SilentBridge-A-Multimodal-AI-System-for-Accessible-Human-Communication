@@ -58,9 +58,9 @@ listed in the lip-reading configs.
 ```bash
 export SILENTBRIDGE_DATA_DIR=/path/with/space   # default: ./data
 python scripts/download_data.py --list
-scripts/download_data.sh 1 2 3 4                # INCLUDE poses and four GRID speakers
+scripts/download_data.sh 1 2 3 4 5              # INCLUDE poses and five GRID speakers
 python scripts/preprocess.py sign
-python scripts/preprocess.py lip --speakers 1 2 3 4
+python scripts/preprocess.py lip --speakers 1 2 3 4 5
 ```
 
 Single INCLUDE videos, without the full archive:
