@@ -1,0 +1,21 @@
+name: lip-cnn-bilstm
+version: 1.0.0
+architecture: Per-frame 2D CNN, 2-layer BiLSTM, character CTC
+seed: 7
+split_seed: 7
+threads: 4
+speakers: [s1, s2, s3, s4, s5]
+unseen_speakers: [s6, s7]
+model:
+  kind: cnn_bilstm
+  width: 192
+  layers: 2
+  dropout: 0.3
+training:
+  epochs: 40
+  batch_size: 16
+  lr: 0.0015
+  weight_decay: 0.01
+  warmup_fraction: 0.05
+  patience: 8
+  grad_clip: 2.0
