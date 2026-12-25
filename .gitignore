@@ -48,3 +48,6 @@ Thumbs.db
 .vscode/
 .ipynb_checkpoints/
 .claude/
+
+# Copied at build time
+frontend/public/mediapipe/
