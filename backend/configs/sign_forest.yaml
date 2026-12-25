@@ -1,0 +1,12 @@
+name: sign-random-forest
+version: 1.0.0
+architecture: Random forest over pooled landmark statistics
+seed: 7
+protocol: take_disjoint
+split_seed: 7
+frames: 32
+target_precision: 0.95
+model:
+  kind: random_forest
+  trees: 150
+  min_samples_leaf: 2

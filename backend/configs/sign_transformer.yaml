@@ -1,0 +1,25 @@
+name: sign-transformer
+version: 1.0.0
+architecture: 3-layer pre-norm Transformer encoder with sinusoidal positions
+seed: 7
+protocol: take_disjoint
+split_seed: 7
+frames: 32
+target_precision: 0.95
+threads: 4
+model:
+  kind: transformer
+  width: 160
+  layers: 3
+  heads: 5
+  dropout: 0.25
+training:
+  epochs: 80
+  batch_size: 48
+  lr: 0.0008
+  weight_decay: 0.03
+  label_smoothing: 0.1
+  warmup_fraction: 0.08
+  patience: 16
+  grad_clip: 1.0
+augment: {trim: 0.15, frame_drop: 0.3, mirror: 0.2, rotate: 0.07, scale: 0.08, shift: 0.05, noise: 0.008, hand_dropout: 0.25}

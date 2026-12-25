@@ -1,0 +1,24 @@
+name: sign-bilstm
+version: 1.0.0
+architecture: 2-layer BiLSTM with attention pooling
+seed: 7
+protocol: take_disjoint
+split_seed: 7
+frames: 32
+target_precision: 0.95
+threads: 4
+model:
+  kind: bilstm
+  width: 160
+  layers: 2
+  dropout: 0.35
+training:
+  epochs: 80
+  batch_size: 48
+  lr: 0.0015
+  weight_decay: 0.02
+  label_smoothing: 0.1
+  warmup_fraction: 0.05
+  patience: 16
+  grad_clip: 1.0
+augment: {trim: 0.15, frame_drop: 0.3, mirror: 0.2, rotate: 0.07, scale: 0.08, shift: 0.05, noise: 0.008, hand_dropout: 0.25}
