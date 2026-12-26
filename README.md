@@ -203,10 +203,16 @@ The app adds a word only when it is confident, and otherwise offers three sugges
 **Lip reading.** Lower is better. "New" is a speaker the model has never seen.
 
 <!-- results:lip -->
-| Model | Speakers | Word error rate (95% interval) | Character error rate | Sentences fully right | Loss | Clips |
-| --- | --- | --- | --- | --- | --- | --- |
-| CNN + BiLSTM (served) | known | 7.2% (6.2 to 8.4%) | 3.0% | 63.3% | 0.10 | 319 |
-| CNN + BiLSTM (served) | new | 46.4% (44.9 to 47.9%) | 32.9% | 3.4% | 1.33 | 834 |
+| Model | Speakers | Word error rate (95% interval) | Character error rate | Sentences fully right | Single words right | Loss | Clips |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CNN + BiLSTM | known | 7.2% (6.2 to 8.4%) | 3.0% | 63.3% | 0.0% | 0.10 | 319 |
+| CNN + BiLSTM | new | 46.4% (44.9 to 47.9%) | 32.9% | 3.4% | 0.0% | 1.33 | 834 |
+| CNN + BiLSTM, fine-tuned | known | 9.2% (7.9 to 10.3%) | 3.7% | 54.2% | 24.5% | 0.14 | 319 |
+| CNN + BiLSTM, fine-tuned | new | 56.4% (54.8 to 58.1%) | 39.6% | 1.7% | 12.1% | 1.57 | 834 |
+| 3D CNN + Transformer | known | 7.5% (6.4 to 8.6%) | 2.9% | 60.2% | 0.0% | 0.08 | 319 |
+| 3D CNN + Transformer | new | 29.6% (28.3 to 30.9%) | 20.1% | 15.8% | 0.0% | 0.85 | 834 |
+| 3D CNN + Transformer, fine-tuned (served) | known | 8.8% (7.6 to 10.0%) | 3.3% | 54.9% | 48.3% | 0.09 | 319 |
+| 3D CNN + Transformer, fine-tuned (served) | new | 34.7% (33.2 to 36.1%) | 23.9% | 9.7% | 21.2% | 0.94 | 834 |
 <!-- /results -->
 
 **Fusion.** Four words shared by both datasets. Guessing gives 25%.
@@ -214,11 +220,11 @@ The app adds a word only when it is confident, and otherwise offers three sugges
 <!-- results:fusion -->
 | Input | Signing only | Lips only | Equal pooling | Tuned pooling | Concatenation | Attention gate |
 | --- | --- | --- | --- | --- | --- | --- |
-| Clean | 100.0% | 46.8% | 72.2% | 100.0% | 100.0% | 100.0% |
-| Sign degraded | 99.8% | 44.2% | 66.5% | 98.0% | 99.8% | 100.0% |
-| Lip degraded | 100.0% | 27.3% | 51.0% | 100.0% | 100.0% | 100.0% |
-| Both degraded | 99.2% | 25.8% | 54.8% | 99.0% | 99.2% | 100.0% |
-| Sign missing | – | 46.5% | 46.5% | 46.5% | 47.8% | 45.8% |
+| Clean | 100.0% | 74.2% | 87.5% | 100.0% | 100.0% | 100.0% |
+| Sign degraded | 99.8% | 69.2% | 85.5% | 99.8% | 100.0% | 100.0% |
+| Lip degraded | 100.0% | 66.5% | 92.2% | 100.0% | 100.0% | 100.0% |
+| Both degraded | 99.2% | 63.0% | 90.2% | 99.8% | 100.0% | 100.0% |
+| Sign missing | – | 71.0% | 71.0% | 71.0% | 69.5% | 70.5% |
 | Lip missing | 100.0% | – | 100.0% | 100.0% | 100.0% | 100.0% |
 <!-- /results -->
 

@@ -528,3 +528,12 @@ def test_rough_video_keeps_shape_and_type():
         rough = roughen(clip, np.random.default_rng(seed))
         assert rough.shape == clip.shape and rough.dtype == np.uint8
         assert not np.array_equal(rough, clip)
+
+
+def test_short_clips_are_held_to_the_trained_length():
+    from app.ml.lipreading.inference.reader import with_still_frames
+
+    clip = np.arange(12, dtype=np.uint8)[:, None, None] * np.ones((1, 40, 72), np.uint8)
+    held = with_still_frames(clip)
+    assert len(held) == 75 and held[0, 0, 0] == 0 and held[-1, 0, 0] == 11
+    assert len(with_still_frames(np.zeros((90, 40, 72), np.uint8))) == 90

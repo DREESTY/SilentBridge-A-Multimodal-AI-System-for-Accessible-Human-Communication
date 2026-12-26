@@ -21,6 +21,7 @@ const HEADINGS: Record<string, string> = {
   cer: "CER",
   wer_greedy: "WER, greedy",
   sentence_accuracy: "Exact sentences",
+  single_word_accuracy: "Single words",
   loss: "CTC loss",
 };
 

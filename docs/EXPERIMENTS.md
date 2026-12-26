@@ -28,8 +28,15 @@ split where no sitting is shared ([how](DATASETS.md#include)).
 **Published split, 816 test clips, for comparison with other work only:**
 
 <!-- results:sign-official -->
-*No trained model yet.*
+| Model | Accuracy (95% interval) | At webcam framing | Precision | Recall | Macro F1 | Top 5 | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| BiLSTM | 93.5% (91.8 to 95.1%) | 93.9% | 94.3% | 93.3% | 92.8% | 99.1% | 7 ms |
+| Random forest | 91.5% (89.6 to 93.3%) | 91.4% | 91.6% | 91.2% | 90.4% | 98.9% | 23 ms |
+| Transformer | 95.7% (94.2 to 97.1%) | 95.3% | 95.9% | 95.7% | 95.2% | 99.3% | 7 ms |
 <!-- /results -->
+
+The same Transformer drops from 95.7% to 76.9% when no test clip shares a recording session
+with training. The published split mostly measures how well a model remembers a session.
 
 ### Idle hands broke webcam use
 
@@ -103,10 +110,16 @@ computers will be faster. The worker version also keeps the page responsive.
 ## 2. Lip reading
 
 <!-- results:lip -->
-| Model | Speakers | Word error rate (95% interval) | Character error rate | Sentences fully right | Loss | Clips |
-| --- | --- | --- | --- | --- | --- | --- |
-| CNN + BiLSTM (served) | known | 7.2% (6.2 to 8.4%) | 3.0% | 63.3% | 0.10 | 319 |
-| CNN + BiLSTM (served) | new | 46.4% (44.9 to 47.9%) | 32.9% | 3.4% | 1.33 | 834 |
+| Model | Speakers | Word error rate (95% interval) | Character error rate | Sentences fully right | Single words right | Loss | Clips |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CNN + BiLSTM | known | 7.2% (6.2 to 8.4%) | 3.0% | 63.3% | 0.0% | 0.10 | 319 |
+| CNN + BiLSTM | new | 46.4% (44.9 to 47.9%) | 32.9% | 3.4% | 0.0% | 1.33 | 834 |
+| CNN + BiLSTM, fine-tuned | known | 9.2% (7.9 to 10.3%) | 3.7% | 54.2% | 24.5% | 0.14 | 319 |
+| CNN + BiLSTM, fine-tuned | new | 56.4% (54.8 to 58.1%) | 39.6% | 1.7% | 12.1% | 1.57 | 834 |
+| 3D CNN + Transformer | known | 7.5% (6.4 to 8.6%) | 2.9% | 60.2% | 0.0% | 0.08 | 319 |
+| 3D CNN + Transformer | new | 29.6% (28.3 to 30.9%) | 20.1% | 15.8% | 0.0% | 0.85 | 834 |
+| 3D CNN + Transformer, fine-tuned (served) | known | 8.8% (7.6 to 10.0%) | 3.3% | 54.9% | 48.3% | 0.09 | 319 |
+| 3D CNN + Transformer, fine-tuned (served) | new | 34.7% (33.2 to 36.1%) | 23.9% | 9.7% | 21.2% | 0.94 | 834 |
 <!-- /results -->
 
 Learning with CTC alone was slow: after five epochs the baseline still had a 57%
@@ -115,24 +128,52 @@ now adds a small word classifier for each frame, which is dropped afterwards. Wi
 with a fourth training speaker added at the same time, the error was 24% after five
 epochs.
 
-**Words shown alone.** The model had only seen whole sentences, and a word cut out of one
-looked to it like the start of a sentence. With 160 colour words from validation clips and
-four answers to choose from, it was right 97% of the time in context and 32% alone. Two
-changes follow. Single words are now placed between still frames before scoring (56%).
-And training now cuts 35% of clips down to one to three words. **The figures here are from
-the model trained before that second change**; retraining is still to be done.
+**Words shown alone.** Trained on whole sentences only, both networks read no single word
+correctly: they invent a full command around it. "Six" became "s e t e at c six again".
+Cutting 35% of the training clips down to one to three words helped, but only as a second
+stage. Results on validation:
+
+| Training of the CNN + BiLSTM | Sentences, word error | Single words right |
+|---|---|---|
+| Sentences only | 7.6% | 0% |
+| Excerpts from the first epoch | 21.8% | 50.2% |
+| Sentences, then 8 epochs with excerpts | 8.6% | 27.3% |
+
+The same second stage took the 3D CNN + Transformer from 0% to 56.4%, at a cost of under
+one point on sentences.
+
+The network learned from three-second clips. A shorter clip is therefore held on its first
+and last frame up to that length. On 150 single words from validation this raised the
+share read correctly from 12% to 48%.
+
+**Shaky and dark video.** The first fine-tuned Transformer broke down here, so the second
+stage was repeated with 40% of clips made shaky, or dim and noisy. Word error on 150
+validation clips:
+
+| Second stage | Clean | Dark | Far away | Blurred | Low frame rate | Unsteady |
+|---|---|---|---|---|---|---|
+| Clean video | 7.9% | 67.2% | 10.6% | 11.8% | 9.3% | 84.4% |
+| With rough video (served) | 8.7% | 10.6% | 11.3% | 12.7% | 8.9% | 13.9% |
+
+**How the served model was chosen.** The rule was the mean of sentence and single-word
+error on clean validation clips. It picks the fine-tuned Transformer among the listed
+models. Between its two versions, the rule prefers clean-video training (25.3% against
+28.3%). We departed from it for the large gain on rough video, since webcams are rarely
+as good as GRID's studio. The weakness was first noticed in the test table, then
+confirmed on validation. The dark and unsteady rows of the test table resemble the added
+training clips, so they no longer show how the model copes with something unexpected.
 
 **Poor video, word error rate on 200 clips:**
 
 <!-- results:conditions -->
-| Video | CNN + BiLSTM (served), known | CNN + BiLSTM (served), new |
-| --- | --- | --- |
-| Clean | 7.5% | 43.4% |
-| Dark | 53.6% | 69.2% |
-| Far away | 26.9% | 37.1% |
-| Blurred | 32.8% | 38.4% |
-| Low frame rate | 9.5% | 43.3% |
-| Unsteady | 8.2% | 44.0% |
+| Video | CNN + BiLSTM, known | CNN + BiLSTM, new | CNN + BiLSTM, fine-tuned, known | CNN + BiLSTM, fine-tuned, new | 3D CNN + Transformer, known | 3D CNN + Transformer, new | 3D CNN + Transformer, fine-tuned (served), known | 3D CNN + Transformer, fine-tuned (served), new |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Clean | 7.5% | 43.4% | 10.4% | 53.1% | 7.6% | 26.7% | 9.3% | 29.9% |
+| Dark | 53.6% | 69.2% | 70.7% | 80.7% | 64.2% | 54.2% | 11.8% | 30.8% |
+| Far away | 26.9% | 37.1% | 43.9% | 62.7% | 9.5% | 24.4% | 11.8% | 30.6% |
+| Blurred | 32.8% | 38.4% | 56.8% | 66.2% | 10.7% | 25.2% | 12.1% | 29.9% |
+| Low frame rate | 9.5% | 43.3% | 11.5% | 54.5% | 9.3% | 28.3% | 9.8% | 30.8% |
+| Unsteady | 8.2% | 44.0% | 9.4% | 55.7% | 69.6% | 71.6% | 15.8% | 36.3% |
 <!-- /results -->
 
 ## 3. Fusion
@@ -140,18 +181,23 @@ the model trained before that second change**; retraining is still to be done.
 <!-- results:fusion -->
 | Input | Signing only | Lips only | Equal pooling | Tuned pooling | Concatenation | Attention gate |
 | --- | --- | --- | --- | --- | --- | --- |
-| Clean | 100.0% | 46.8% | 72.2% | 100.0% | 100.0% | 100.0% |
-| Sign degraded | 99.8% | 44.2% | 66.5% | 98.0% | 99.8% | 100.0% |
-| Lip degraded | 100.0% | 27.3% | 51.0% | 100.0% | 100.0% | 100.0% |
-| Both degraded | 99.2% | 25.8% | 54.8% | 99.0% | 99.2% | 100.0% |
-| Sign missing | – | 46.5% | 46.5% | 46.5% | 47.8% | 45.8% |
+| Clean | 100.0% | 74.2% | 87.5% | 100.0% | 100.0% | 100.0% |
+| Sign degraded | 99.8% | 69.2% | 85.5% | 99.8% | 100.0% | 100.0% |
+| Lip degraded | 100.0% | 66.5% | 92.2% | 100.0% | 100.0% | 100.0% |
+| Both degraded | 99.2% | 63.0% | 90.2% | 99.8% | 100.0% | 100.0% |
+| Sign missing | – | 71.0% | 71.0% | 71.0% | 69.5% | 70.5% |
 | Lip missing | 100.0% | – | 100.0% | 100.0% | 100.0% | 100.0% |
 <!-- /results -->
 
 Signing alone already gets almost every one of these four words right, so fusion has little
 room to help when signs are visible. Its value here is in not doing harm: equal pooling
 lets poor lip readings spoil good sign readings, and the tuned and learned methods don't.
-The test has only 10 different sign recordings.
+Without a sign, the learned methods are no better than lips alone. The test has only 10
+different sign recordings.
+
+An earlier version scored only the frames around the word. The Transformer writes a word
+up to ten frames before it is spoken, so lip reading alone fell to exactly 25%, which is
+guessing. All frames are now scored.
 
 Pairs combine a sign clip and a spoken word segment of the same meaning. See the
 [model card](MODEL_CARD_FUSION.md) for what this can and can't show.
